@@ -1,0 +1,1946 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2b579a">
+<title>小展Word工具</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%232b579a'/%3E%3Cpath d='M9 8h11l4 4v12H9z' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M12 16h9M12 20h6' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+:root{--brand:#2b579a;--ribbon:#fff;--bg:#eef2f7;--panel:#fff;--line:#d7dee8;--ink:#1f2733;
+  --font:"Segoe UI","Microsoft YaHei","WenQuanYi Micro Hei",system-ui,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:var(--font);color:var(--ink);font-size:13px}
+body{background:var(--bg);overflow:hidden}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer}
+#app{display:grid;grid-template-columns:1fr 260px;grid-template-rows:48px 34px 72px 1fr 28px;height:100vh;height:100dvh}
+#topbar{grid-column:1/3;display:flex;align-items:center;justify-content:space-between;background:var(--brand);color:#fff;padding:0 14px}
+.brand{display:flex;align-items:center;gap:9px;background:none;border:0;color:#fff;font-size:15px;font-weight:650;letter-spacing:.4px;height:36px;padding:0 6px}
+.brand .ci{--ci:#fff;--ci-plate:#ffffff22}
+.brand-name{white-space:nowrap}
+#topActions{display:flex;gap:6px}
+.top-btn{display:flex;align-items:center;gap:5px;height:32px;padding:0 10px;background:#ffffff1a;border:1px solid #ffffff33;color:#fff;border-radius:3px;font-size:12px}
+.top-btn:hover{background:#ffffff30}
+#ribbonTabs{grid-column:1/3;display:flex;align-items:stretch;background:var(--ribbon);border-bottom:1px solid var(--line);padding:0 8px;overflow-x:auto}
+.ribbon-tab{border:0;background:none;padding:0 13px;font-size:12px;color:#5a6572;border-bottom:2px solid transparent;white-space:nowrap}
+.ribbon-tab.on{color:var(--brand);border-bottom-color:var(--brand);font-weight:650}
+.ribbon-tab.file-tab{background:var(--brand);color:#fff;font-weight:650}
+#commandbar{grid-column:1/3;display:flex;align-items:stretch;gap:0;background:var(--ribbon);border-bottom:1px solid var(--line);overflow-x:auto;padding:3px 8px}
+.cmd-group{display:flex;flex-direction:column;align-items:center;justify-content:space-between;border-right:1px solid var(--line);padding:0 7px;flex:none}
+.cmd-buttons{display:flex;align-items:center;gap:2px}
+.cbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:52px;min-height:44px;padding:3px 5px;border:1px solid transparent;background:none;border-radius:3px;font-size:11px;color:#374151;white-space:nowrap}
+.cbtn:hover{border-color:var(--line);background:#eef4fb}
+.cbtn .lbl{line-height:1.1}
+.cmd-caption{font-size:10px;color:#8a95a5;padding-bottom:2px}
+.ci{--ci:var(--brand);--ci-plate:#e8eff8;stroke:var(--ci);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ci .ci-plate{fill:var(--ci-plate);stroke:none}
+[data-tone="green"]{--ci:#0f7b65;--ci-plate:#e2f3ee}[data-tone="amber"]{--ci:#a8760b;--ci-plate:#fbf1dc}
+[data-tone="red"]{--ci:#c43e1c;--ci-plate:#fbe9e4}[data-tone="violet"]{--ci:#6b46c1;--ci-plate:#eee9fb}
+[data-tone="cyan"]{--ci:#0b7285;--ci-plate:#e0f2f6}[data-tone="pink"]{--ci:#b83280;--ci-plate:#fbe9f3}
+[data-tone="slate"]{--ci:#52616f;--ci-plate:#eaeef3}
+#topbar .ci{--ci:#fff;--ci-plate:#ffffff20}
+#popover{position:absolute;z-index:30;top:134px;left:120px;min-width:190px;max-height:340px;overflow:auto;background:var(--panel);border:1px solid var(--line);box-shadow:0 8px 24px #1f273322;border-radius:3px;padding:6px}
+.popover-title{font-size:11px;color:#8a95a5;padding:4px 8px 6px}
+.pop-list button{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:7px 8px;text-align:left;font-size:12px;border-radius:2px}
+.pop-list button:hover{background:#eef4fb}
+#restoreBar{grid-column:1/3;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff8e6;border-bottom:1px solid #e8d9b8;padding:5px 14px;font-size:12px}
+#restoreBar[hidden]{display:none}
+#workspace{grid-column:1;grid-row:4;overflow:auto;background:var(--bg);display:flex;flex-direction:column;align-items:center;padding:24px 20px 60px}
+#ruler{width:794px;height:20px;background:linear-gradient(#fff,#fff) padding-box;border:1px solid var(--line);margin-bottom:8px;flex:none}
+#ruler[hidden]{display:none}
+#pageFrame{flex:none}
+#pageWrap{transform-origin:top center}
+#page{width:794px;min-height:1123px;background:#fff;box-shadow:0 2px 14px #1f273326;border:1px solid #e3e8ef;outline:none}
+.wblock{position:relative;outline:none}
+.wp{padding:2px 4px;min-height:1.2em;white-space:pre-wrap;word-break:break-word;border-left:2px solid transparent}
+.wp:hover{border-left-color:#dbe6f3}
+.wblock.selected{background:#f2f7ff;border-left-color:var(--brand)}
+.wbul{position:absolute;left:4px;color:var(--brand);user-select:none}
+.wrun{white-space:pre-wrap}
+.wt{border-collapse:collapse;table-layout:fixed;margin:8px 0;font-size:11pt;width:100%}
+.wt td{border:1px solid #c8d2df;padding:5px 8px;vertical-align:middle;outline:none;min-height:30px}
+.wt td:focus{background:#eef4fb}
+.wthint{font-size:10px;color:#a1aab5}
+.wi{padding:6px 0}
+.wi img{max-width:100%;display:inline-block}
+#inspector{grid-column:2;grid-row:4;background:var(--panel);border-left:1px solid var(--line);overflow:auto}
+#inspector.collapsed{display:none}
+.insp-head{font-size:12px;font-weight:650;padding:10px 12px;border-bottom:1px solid var(--line)}
+#inspectorBody,#modalBody{padding:10px 12px}
+.field{margin-bottom:9px}.field-label{display:block;font-size:11px;color:#7a8592;margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:2px;padding:6px 8px;background:#fff;outline:none}
+.field input:focus,.field select:focus{border-color:var(--brand)}
+.row{display:flex;gap:8px}.row>.field{flex:1;min-width:0}
+.insp-section-title{font-size:11px;font-weight:650;color:var(--brand);margin:12px 0 6px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.btn-row{display:flex;flex-wrap:wrap;gap:6px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:2px;padding:7px 10px;font-size:12px;white-space:nowrap}
+.btn:hover{border-color:var(--brand);color:var(--brand)}.btn.on{background:#e8eff8;border-color:var(--brand);color:var(--brand)}
+.btn-primary{background:var(--brand);border-color:var(--brand);color:#fff}.btn-primary:hover{background:#1f467c;color:#fff}
+.btn-sm{padding:5px 9px;font-size:11px;min-height:32px}.danger{color:#c43e1c}
+.insp-empty{display:flex;flex-direction:column;align-items:center;gap:8px;color:#98a2ae;padding:26px 6px;text-align:center;line-height:1.7}
+.hint{font-size:11px;color:#8a95a5;line-height:1.7;margin-top:6px}
+.kv{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed var(--line);font-size:12px}
+.menu-list{display:flex;flex-direction:column}
+.menu-item{display:flex;align-items:center;gap:9px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:9px 4px;text-align:left}
+.menu-item:hover{background:#f2f7ff}.menu-item small{display:block;color:#98a2ae;font-size:11px;margin-top:2px}
+.keys{display:grid;grid-template-columns:1fr auto;gap:7px}.keys kbd{background:#eef2f7;border:1px solid var(--line);padding:2px 6px;border-radius:2px;font-family:inherit}
+.about{text-align:center}.about-name{font-size:19px;font-weight:700;color:var(--brand)}
+.about-by{color:#c43e1c;font-size:12px;margin:6px 0 14px}.about .kv{text-align:left}
+.menu-sep{height:1px;background:var(--line);margin:12px 0}
+.snap-item{display:grid;grid-template-columns:1fr;gap:6px;border:1px solid var(--line);padding:9px;margin-bottom:8px}
+.snap-meta{min-width:0}.snap-time{font-size:12px;font-weight:600}.snap-sub{font-size:11px;color:#8a95a5;margin-top:3px}
+.snap-actions{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+#statusbar{grid-column:1/3;grid-row:5;display:flex;align-items:center;justify-content:space-between;background:var(--brand);color:#fff;padding:0 12px;font-size:11px}
+#modal{position:fixed;inset:0;z-index:40;background:#101a2a66;display:flex;align-items:center;justify-content:center;pointer-events:none}
+#modal[hidden]{display:none}
+#modalCard{width:min(460px,92vw);max-height:84vh;overflow:auto;background:var(--panel);border:1px solid var(--line);box-shadow:0 20px 60px #101a2a44;pointer-events:auto}
+#modalHead{display:flex;align-items:center;justify-content:space-between;background:var(--brand);color:#fff;padding:9px 12px;font-weight:650}
+#modalHead button{background:none;border:0;color:#fff;display:flex}
+#toast{position:fixed;bottom:42px;left:50%;transform:translateX(-50%);z-index:60;background:#1f2733;color:#fff;padding:9px 16px;border-radius:3px;font-size:12px;max-width:88vw;pointer-events:none}
+#toast[hidden]{display:none}
+#homeView{position:fixed;inset:0;z-index:35;background:#fff;overflow:auto}
+#homeView[hidden]{display:none}
+.home-bar{height:56px;display:flex;align-items:center;gap:14px;background:var(--brand);color:#fff;padding:0 20px}
+.home-bar strong{font-size:16px}.home-bar span{font-size:12px;opacity:.9}.home-bar button{margin-left:auto;background:#ffffff22;border:1px solid #ffffff44;color:#fff}
+.home-body{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:1.4fr 1fr;gap:28px;padding:28px 20px 60px}
+.home-sec-title{font-size:12px;font-weight:650;color:var(--brand);border-bottom:2px solid var(--brand);padding-bottom:6px;margin:0 0 12px}
+.home-quick{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:24px}
+.home-quick button{display:flex;align-items:center;gap:9px;height:44px;border:1px solid var(--line);background:#fff;text-align:left;padding:0 12px;border-radius:2px}
+.home-quick button:hover{border-color:var(--brand);background:#f2f7ff}
+#homeSearch{width:100%;border:1px solid var(--line);padding:9px 10px;margin-bottom:10px;outline:none}
+.deck-row{display:flex;align-items:center;gap:10px;border:1px solid var(--line);padding:9px;margin-bottom:7px}
+.deck-ic{flex:none}.deck-meta{flex:1;min-width:0}.deck-meta strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.deck-meta small{color:#8a95a5;font-size:11px}
+#homeThemes{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:24px}
+.ht{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;padding:7px 10px;font-size:12px}
+.ht i{width:12px;height:12px;border-radius:2px;display:inline-block}.ht.on{border-color:var(--brand);background:#e8eff8;color:var(--brand)}
+.home-note{font-size:12px;line-height:1.9;color:#5a6572;border-left:3px solid var(--brand);padding-left:12px}
+body.focus-mode #ribbonTabs,body.focus-mode #commandbar,body.focus-mode #inspector{display:none}
+body.focus-mode #app{grid-template-columns:1fr;grid-template-rows:48px 1fr 28px}
+body.focus-mode #workspace{grid-column:1;grid-row:2}
+body.night{--bg:#131a24}body.night #page{background:#fff}
+@media(max-width:900px){
+  #app{grid-template-columns:1fr;grid-template-rows:48px 34px 72px 1fr 28px}
+  #inspector{position:fixed;right:0;top:154px;bottom:28px;width:min(300px,86vw);z-index:25;transform:translateX(100%);transition:transform .14s;box-shadow:-8px 0 24px #101a2a22}
+  #inspector.open{transform:translateX(0)}
+  #inspector.collapsed{display:block;transform:translateX(-100%)}
+  .cbtn{min-width:48px}.cmd-caption{display:none}
+  #workspace{padding:14px 8px 50px;align-items:flex-start}
+  #popover{left:8px;right:8px;min-width:0;top:150px}
+  .home-body{grid-template-columns:1fr;gap:20px}
+  .home-quick button{height:44px}
+  #ruler{display:none}
+}
+@media print{
+  #app>*:not(#workspace),#homeView,#modal,#toast,#popover,#statusbar{display:none!important}
+  #app{display:block;height:auto}#workspace{display:block;overflow:visible;padding:0;background:#fff}
+  #pageWrap{transform:none!important}#page{box-shadow:none;border:0;width:auto;min-height:auto;padding:0!important}
+  .wblock.selected{background:none;border-left-color:transparent}
+  #page::after{content:attr(data-footer);display:block;margin-top:24px;border-top:1px solid #ccc;padding-top:8px;font-size:10pt;color:#888}
+}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <button id="brandBtn" class="brand" aria-label="小展Word工具 · 打开主页" title="打开主页">
+      <span data-icon="wordFile" data-size="20"></span><span class="brand-name">小展Word工具</span>
+    </button>
+    <div id="topActions">
+      <button id="btnSave" class="top-btn"><span data-icon="save"></span><span>文件</span></button>
+      <button id="btnInspector" class="top-btn"><span data-icon="sliders"></span><span>属性</span></button>
+    </div>
+  </header>
+  <div id="ribbonTabs"></div>
+  <div id="commandbar"></div>
+  <div id="popover" hidden></div>
+
+  <div id="restoreBar" hidden>
+    <span>检测到上次未完成的编辑内容</span>
+    <div><button id="btnRestore" class="btn btn-sm btn-primary">恢复</button><button id="btnDiscard" class="btn btn-sm">丢弃</button></div>
+  </div>
+
+  <main id="workspace">
+    <div id="ruler" hidden></div>
+    <div id="pageFrame">
+      <div id="pageWrap"><article id="page" spellcheck="false"></article></div>
+    </div>
+  </main>
+
+  <aside id="inspector">
+    <div class="insp-head">属性检查器</div>
+    <div id="inspectorBody"></div>
+  </aside>
+
+  <footer id="statusbar"><span id="statusLeft">撤销 0 · 重做 0</span><span id="statusRight"></span><span id="zoomLabel">100%</span></footer>
+</div>
+
+<div id="homeView" hidden>
+  <div class="home-bar"><strong>小展Word工具</strong><span>共展方山工作室自研Word工具</span><button id="btnHomeBack" class="btn btn-sm">返回编辑器</button></div>
+  <div class="home-body">
+    <div class="home-col">
+      <div class="home-sec-title">快捷入口</div>
+      <div class="home-quick">
+        <button data-hquick="new"><span data-icon="filePlus"></span>新建文档</button>
+        <button data-hquick="open"><span data-icon="folderOpen"></span>打开 DOCX</button>
+        <button data-hquick="print"><span data-icon="print"></span>快速打印</button>
+        <button data-hquick="snapshots"><span data-icon="history"></span>恢复快照</button>
+        <button data-hquick="docx"><span data-icon="download"></span>导出 DOCX</button>
+        <button data-hquick="txt"><span data-icon="type"></span>导出纯文本</button>
+        <button data-hquick="library"><span data-icon="folderOpen"></span>文稿库</button>
+        <button data-hquick="search"><span data-icon="list"></span>查找文稿</button>
+      </div>
+      <div class="home-sec-title">最近文稿（不含快照）</div>
+      <input id="homeSearch" type="text" placeholder="按标题搜索已保存的文稿">
+      <div id="homeDecks"></div>
+    </div>
+    <div class="home-col">
+      <div class="home-sec-title">界面主题</div>
+      <div id="homeThemes"></div>
+      <div class="home-sec-title">说明</div>
+      <div class="home-note">纯前端、离线优先、单文件可运行；底层的 ZIP 与 OOXML 读写能力与「小展PPT工具」共用同一份共享核心。</div>
+    </div>
+  </div>
+</div>
+
+<div id="modal" hidden><div id="modalCard"><div id="modalHead"><span id="modalTitle"></span><button id="btnModalClose" aria-label="关闭"><span data-icon="close"></span></button></div><div id="modalBody"></div></div></div>
+<div id="toast" hidden></div>
+<input type="file" id="fileDocx" accept=".docx" hidden>
+<input type="file" id="fileJson" accept=".json" hidden>
+<input type="file" id="fileImage" accept="image/*" hidden>
+<script>
+(function () {
+'use strict';
+/* ---- shared/ooxml-core.js ---- */
+// 共享 OOXML 底层：ZIP(store) 打包 + 内联纯 JS inflate(raw deflate) 解压 + CRC32 + XML/rels 工具
+// 由「小展PPT工具」的 pptx.js 抽取而来，供「小展PPT工具」与「小展Word工具」共用同一份实现。
+// 纯原生，零第三方库、零网络请求、零 DecompressionStream 依赖。
+const XML_HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+const enc = new TextEncoder();
+const hex = c => (String(c || '#ffffff').replace('#', '').slice(0, 6) || 'ffffff').toUpperCase();
+const xmlEsc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;' }[c]));
+const bytesOf = v => typeof v === 'string' ? enc.encode(v) : v;
+const PR = 'http://schemas.openxmlformats.org/package/2006/relationships';
+const RT = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+const CT = 'http://schemas.openxmlformats.org/package/2006/content-types';
+
+/* 把 {name, data} 列表打成标准 ZIP（store 模式，CRC32 + UTF-8 标志 + 中央目录 + EOCD） */
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(buf) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < buf.length; i++) c = CRC_TABLE[(c ^ buf[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+
+function zipStore(files) {
+  const locals = [], centrals = [];
+  let offset = 0;
+  const dosTime = 0, dosDate = 0x5B21; //  Fixed timestamp, harmless
+  for (const f of files) {
+    const name = enc.encode(f.name), data = bytesOf(f.data), crc = crc32(data);
+    const lh = new Uint8Array(30 + name.length);
+    const lv = new DataView(lh.buffer);
+    lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(6, 0x0800, true);
+    lv.setUint16(8, 0, true); lv.setUint16(10, dosTime, true); lv.setUint16(12, dosDate, true);
+    lv.setUint32(14, crc, true); lv.setUint32(18, data.length, true); lv.setUint32(22, data.length, true);
+    lv.setUint16(26, name.length, true); lv.setUint16(28, 0, true);
+    lh.set(name, 30);
+    locals.push(lh, data);
+    const ch = new Uint8Array(46 + name.length);
+    const cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true); cv.setUint16(10, 0, true); cv.setUint16(12, dosTime, true); cv.setUint16(14, dosDate, true);
+    cv.setUint32(16, crc, true); cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true);
+    cv.setUint16(28, name.length, true); cv.setUint16(30, 0, true); cv.setUint16(32, 0, true);
+    cv.setUint16(34, 0, true); cv.setUint16(36, 0, true); cv.setUint32(38, 0, true);
+    cv.setUint32(42, offset, true);
+    ch.set(name, 46);
+    centrals.push(ch);
+    offset += lh.length + data.length;
+  }
+  const cdSize = centrals.reduce((n, c) => n + c.length, 0);
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true); ev.setUint16(4, 0, true); ev.setUint16(6, 0, true);
+  ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true);
+  ev.setUint32(12, cdSize, true); ev.setUint32(16, offset, true); ev.setUint16(20, 0, true);
+  return new Blob([...locals, ...centrals, eocd], { type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' });
+}
+
+/* 内联纯 JS inflate(raw deflate)：不依赖浏览器原生解压流、不联网、不加载外部脚本 */
+function inflateRaw(buf) {
+  const input = buf, inLen = buf.length;
+  let pos = 0, bitbuf = 0, bitcnt = 0;
+  let out = new Uint8Array(32768), outLen = 0;
+
+  function bits(n) {
+    let v = bitbuf;
+    while (bitcnt < n) {
+      if (pos >= inLen) throw new Error('压缩数据不完整');
+      v |= input[pos++] << bitcnt;
+      bitcnt += 8;
+    }
+    bitbuf = v >>> n;
+    bitcnt -= n;
+    return v & ((1 << n) - 1);
+  }
+  function emit(b) {
+    if (outLen >= out.length) {
+      const n = new Uint8Array(out.length * 2);
+      n.set(out); out = n;
+    }
+    out[outLen++] = b;
+  }
+  function build(lengths) {
+    const count = new Int32Array(16);
+    for (let i = 0; i < lengths.length; i++) count[lengths[i]]++;
+    if (count[0] === lengths.length) return { count, symbol: new Int32Array(0) };
+    let left = 1;
+    for (let len = 1; len <= 15; len++) {
+      left = (left << 1) - count[len];
+      if (left < 0) throw new Error('压缩数据 Huffman 表损坏');
+    }
+    const offs = new Int32Array(16);
+    for (let len = 1; len < 15; len++) offs[len + 1] = offs[len] + count[len];
+    const symbol = new Int32Array(lengths.length - count[0]);
+    for (let s = 0; s < lengths.length; s++)
+      if (lengths[s]) symbol[offs[lengths[s]]++] = s;
+    return { count, symbol };
+  }
+  function decode(h) {
+    let code = 0, first = 0, index = 0;
+    for (let len = 1; len <= 15; len++) {
+      code |= bits(1);
+      const c = h.count[len];
+      if (code - first < c) return h.symbol[index + (code - first)];
+      index += c;
+      first = (first + c) << 1;
+      code <<= 1;
+    }
+    throw new Error('压缩数据 Huffman 编码无效');
+  }
+  const LBASE = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258];
+  const LEXT  = [0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+  const DBASE = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577];
+  const DEXT  = [0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+  const CORDER = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+
+  for (;;) {
+    const last = bits(1);
+    const type = bits(2);
+    if (type === 0) {
+      bitbuf = 0; bitcnt = 0;
+      if (pos + 4 > inLen) throw new Error('压缩数据不完整');
+      const len = input[pos] | (input[pos + 1] << 8);
+      const nlen = input[pos + 2] | (input[pos + 3] << 8);
+      pos += 4;
+      if ((len ^ 0xffff) !== nlen) throw new Error('压缩数据长度校验失败');
+      if (pos + len > inLen) throw new Error('压缩数据不完整');
+      for (let i = 0; i < len; i++) emit(input[pos++]);
+    } else if (type === 1 || type === 2) {
+      let lit, dist;
+      if (type === 1) {
+        const ll = new Uint8Array(288), dl = new Uint8Array(30);
+        for (let i = 0; i < 288; i++) ll[i] = i < 144 ? 8 : i < 256 ? 9 : i < 280 ? 7 : 8;
+        for (let i = 0; i < 30; i++) dl[i] = 5;
+        lit = build(ll); dist = build(dl);
+      } else {
+        const hlit = bits(5) + 257, hdist = bits(5) + 1, hclen = bits(4) + 4;
+        const cl = new Uint8Array(19);
+        for (let i = 0; i < hclen; i++) cl[CORDER[i]] = bits(3);
+        const clh = build(cl);
+        const lens = new Uint8Array(hlit + hdist);
+        let i = 0;
+        while (i < lens.length) {
+          const sym = decode(clh);
+          if (sym < 16) { lens[i++] = sym; continue; }
+          let rep = 0, val = 0;
+          if (sym === 16) {
+            if (i === 0) throw new Error('压缩数据重复码无效');
+            val = lens[i - 1]; rep = bits(2) + 3;
+          } else if (sym === 17) rep = bits(3) + 3;
+          else if (sym === 18) rep = bits(7) + 11;
+          else throw new Error('压缩数据码长无效');
+          if (i + rep > lens.length) throw new Error('压缩数据码长越界');
+          while (rep--) lens[i++] = val;
+        }
+        lit = build(lens.subarray(0, hlit));
+        dist = build(lens.subarray(hlit));
+      }
+      for (;;) {
+        const sym = decode(lit);
+        if (sym < 256) { emit(sym); continue; }
+        if (sym === 256) break;
+        if (sym > 285) throw new Error('压缩数据长度码无效');
+        const li = sym - 257;
+        const len = LBASE[li] + bits(LEXT[li]);
+        const ds = decode(dist);
+        if (ds >= 30) throw new Error('压缩数据距离码无效');
+        const d = DBASE[ds] + bits(DEXT[ds]);
+        if (d > outLen) throw new Error('压缩数据距离越界');
+        let src = outLen - d, n = len;
+        while (n--) emit(out[src++]);
+      }
+    } else throw new Error('不支持的压缩块类型');
+    if (last) break;
+  }
+  return out.subarray(0, outLen);
+}
+
+async function unzip(arrayBuffer) {
+  const u8 = new Uint8Array(arrayBuffer), dv = new DataView(arrayBuffer);
+  let eocd = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error('不是有效的 OOXML/ZIP 文件');
+  const total = dv.getUint16(eocd + 10, true);
+  let p = dv.getUint32(eocd + 16, true);
+  const out = new Map();
+  for (let i = 0; i < total; i++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) throw new Error('ZIP 目录结构损坏');
+    const method = dv.getUint16(p + 10, true);
+    const compSize = dv.getUint32(p + 20, true);
+    const nameLen = dv.getUint16(p + 28, true);
+    const extraLen = dv.getUint16(p + 30, true);
+    const commentLen = dv.getUint16(p + 32, true);
+    const localOff = dv.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nameLen));
+    const ln = dv.getUint16(localOff + 26, true), le = dv.getUint16(localOff + 28, true);
+    const start = localOff + 30 + ln + le;
+    const raw = u8.subarray(start, start + compSize);
+    out.set(name, method === 0 ? raw : method === 8 ? await inflateRaw(raw) : null);
+    p += 46 + nameLen + extraLen + commentLen;
+  }
+  return out;
+}
+
+
+/* XML 部件读取与关系映射：两个引擎共用 */
+const parseXml = (entries, name) => {
+  const b = entries.get(name);
+  if (!b) return null;
+  return new DOMParser().parseFromString(new TextDecoder().decode(b), 'application/xml');
+};
+const first = (node, ns, local) => node?.getElementsByTagNameNS(ns, local)[0] || null;
+const all = (node, ns, local) => [...(node?.getElementsByTagNameNS(ns, local) || [])];
+const attrNum = (node, name, def = 0) => Number(node?.getAttribute(name) ?? def);
+
+function resolvePart(target, fromPart) {
+  if (!target) return '';
+  if (target.startsWith('/')) return target.slice(1);
+  const dir = fromPart.slice(0, fromPart.lastIndexOf('/') + 1);
+  const parts = (dir + target).split('/');
+  const out = [];
+  for (const x of parts) {
+    if (!x || x === '.') continue;
+    if (x === '..') out.pop();
+    else out.push(x);
+  }
+  return out.join('/');
+}
+function readRels(entries, partName) {
+  const slash = partName.lastIndexOf('/');
+  const dir = slash >= 0 ? partName.slice(0, slash + 1) : '';
+  const file = slash >= 0 ? partName.slice(slash + 1) : partName;
+  const doc = parseXml(entries, dir + '_rels/' + file + '.rels');
+  const map = new Map();
+  if (doc) for (const r of all(doc, PR, 'Relationship'))
+    map.set(r.getAttribute('Id'), { type: r.getAttribute('Type') || '', target: r.getAttribute('Target') || '',
+      part: resolvePart(r.getAttribute('Target') || '', partName) });
+  return map;
+}
+function bytesToDataUrl(u8, target) {
+  if (!u8) return '';
+  let bin = '';
+  for (let i = 0; i < u8.length; i += 8192) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 8192));
+  const mime = /\.gif$/i.test(target) ? 'image/gif' : /\.jpe?g$/i.test(target) ? 'image/jpeg'
+    : /\.webp$/i.test(target) ? 'image/webp' : /\.svg$/i.test(target) ? 'image/svg+xml' : 'image/png';
+  return `data:${mime};base64,${btoa(bin)}`;
+}
+function dataUrlToBytes(src) {
+  const m = /^data:(image\/[a-z+]+);base64,(.*)$/i.exec(src || '');
+  if (!m) return null;
+  const bin = atob(m[2]);
+  const u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  const mime = m[1].toLowerCase();
+  const ext = mime.includes('png') ? 'png' : mime.includes('jpeg') || mime.includes('jpg') ? 'jpg'
+    : mime.includes('gif') ? 'gif' : mime.includes('webp') ? 'webp' : 'png';
+  return { u8, ext, mime };
+}
+const relsXml = items => XML_HEAD + `<Relationships xmlns="${PR}">` + items.map(([id, type, target]) =>
+  `<Relationship Id="${id}" Type="${RT}/${type}" Target="${target}"/>`).join('') + '</Relationships>';
+
+
+/* ---- src/icons.js ---- */
+// 彩色 SVG 图标库：24 网格线性图标 + 按语义分色的淡色底板（duotone 风格）。小展Word工具专用。
+// 禁止使用 emoji；颜色由 TONE 与 CSS 变量驱动，跟随界面但不喧宾夺主。
+const P = {
+  layers:'<path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/>',
+  filePlus:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M12 13v6"/><path d="M9 16h6"/>',
+  folderOpen:'<path d="M3 7V5a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v1"/><path d="M3 7h18l-2 12H5a2 2 0 0 1-2-2Z"/>',
+  download:'<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/>',
+  upload:'<path d="M12 17V5"/><path d="m7 10 5-5 5 5"/><path d="M4 20h16"/>',
+  undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+  redo:'<path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>',
+  sliders:'<path d="M4 6h10"/><path d="M18 6h2"/><path d="M4 12h4"/><path d="M12 12h8"/><path d="M4 18h12"/><path d="M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+  play:'<path d="m8 5 11 7-11 7V5Z"/>',
+  plus:'<path d="M12 5v14"/><path d="M5 12h14"/>',
+  minus:'<path d="M5 12h14"/>',
+  type:'<path d="M4 7V4h16v3"/><path d="M12 4v16"/><path d="M9 20h6"/>',
+  image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>',
+  square:'<rect x="3" y="3" width="18" height="18" rx="1"/>',
+  circle:'<circle cx="12" cy="12" r="9"/>',
+  maximize:'<path d="M8 3H3v5"/><path d="M16 3h5v5"/><path d="M3 16v5h5"/><path d="M21 16v5h-5"/>',
+  panelLeft:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/>',
+  history:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>',
+  more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+  moreH:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+  close:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  chevronLeft:'<path d="m15 18-6-6 6-6"/>',
+  chevronRight:'<path d="m9 18 6-6-6-6"/>',
+  chevronDown:'<path d="m6 9 6 6 6-6"/>',
+  chevronUp:'<path d="m6 15 6-6 6 6"/>',
+  alignLeft:'<path d="M4 6h16"/><path d="M4 10h10"/><path d="M4 14h16"/><path d="M4 18h10"/>',
+  alignCenter:'<path d="M4 6h16"/><path d="M7 10h10"/><path d="M4 14h16"/><path d="M7 18h10"/>',
+  alignRight:'<path d="M4 6h16"/><path d="M10 10h10"/><path d="M4 14h16"/><path d="M10 18h10"/>',
+  bold:'<path d="M6 4h7a4 4 0 0 1 0 8H6Z"/><path d="M6 12h8a4 4 0 0 1 0 8H6Z"/>',
+  italic:'<path d="M14 4h6"/><path d="M10 20H4"/><path d="M15 4 9 20"/>',
+  underline:'<path d="M6 4v6a6 6 0 0 0 12 0V4"/><path d="M4 20h16"/>',
+  strike:'<path d="M4 12h16"/><path d="M7 8a4 4 0 0 1 4-4h3a4 4 0 0 1 4 4"/><path d="M7 16a4 4 0 0 0 4 4h2a4 4 0 0 0 4-4"/>',
+  font:'<path d="M4 20 10 4h4l6 16"/><path d="M6.5 14h11"/>',
+  copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
+  paste:'<rect x="6" y="5" width="12" height="17" rx="2"/><path d="M9 5V3h6v2"/><path d="M9 12h6"/><path d="M9 16h6"/>',
+  trash:'<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 15H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/>',
+  arrowUp:'<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>',
+  arrowDown:'<path d="M12 5v14"/><path d="m5 12 7 7 7-7"/>',
+  arrowLeft:'<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>',
+  arrowRight:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+  bringForward:'<path d="M12 3 4 9l8 6 8-6-8-6Z"/><path d="m4 15 8 6 8-6"/>',
+  sendBack:'<path d="m12 21 8-6-8-6-8 6 8 6Z"/><path d="m4 9 8-6 8 6"/>',
+  database:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/>',
+  fileJson:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M9 15c0 2 1 3 2 3s2-.5 2-2-1-2-2-2-2-.5-2-2 1-2 2-2 2 1 2 2"/>',
+  presentation:'<rect x="2" y="3" width="20" height="13" rx="1"/><path d="M12 16v5"/><path d="M8 21h8"/>',
+  replace:'<path d="M3 12a9 9 0 0 1 15-6l3 3"/><path d="M21 4v5h-5"/><path d="M21 12a9 9 0 0 1-15 6l-3-3"/><path d="M3 20v-5h5"/>',
+  check:'<path d="m4 12 5 5L20 6"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h0"/>',
+  layout:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 9v12"/>',
+  device:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M11 18h2"/>',
+  shapes:'<path d="m12 2 4 7-4 7-4-7 4-7Z"/><circle cx="6" cy="17" r="3"/><rect x="15" y="14" width="6" height="6" rx="1"/>',
+  grid:'<rect x="3" y="3" width="18" height="18" rx="1"/><path d="M9 3v18"/><path d="M15 3v18"/><path d="M3 9h18"/><path d="M3 15h18"/>',
+  table:'<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 10h18"/><path d="M9 4v16"/><path d="M15 10v10"/>',
+  chart:'<path d="M4 20V4"/><path d="M4 20h16"/><rect x="7" y="12" width="3" height="5"/><rect x="12" y="8" width="3" height="9"/><rect x="17" y="5" width="3" height="12"/>',
+  ruler:'<rect x="2" y="7" width="20" height="10" rx="1"/><path d="M6 7v4"/><path d="M10 7v3"/><path d="M14 7v4"/><path d="M18 7v3"/>',
+  focus:'<path d="M8 3H3v5"/><path d="M16 3h5v5"/><path d="M3 16v5h5"/><path d="M21 16v5h-5"/><circle cx="12" cy="12" r="3"/>',
+  help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.4 2.3c-.7.3-.9.8-.9 1.7"/><path d="M12 17h0"/>',
+  settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="m17.7 17.7 1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m4.9 19.1 1.4-1.4"/><path d="m17.7 6.3 1.4-1.4"/>',
+  print:'<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 17h12v4H6z"/><path d="M17 13h0"/>',
+  camera:'<path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.5"/>',
+  palette:'<path d="M12 3a9 9 0 1 0 0 18h1.5a1.5 1.5 0 0 0 0-3H12a2 2 0 0 1 0-4h5a4 4 0 0 0 4-4 7 7 0 0 0-9-7Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  repeat:'<path d="M17 2l3 3-3 3"/><path d="M3 11V9a4 4 0 0 1 4-4h13"/><path d="M7 22l-3-3 3-3"/><path d="M21 13v2a4 4 0 0 1-4 4H4"/>',
+  pause:'<path d="M8 4v16"/><path d="M16 4v16"/>',
+  eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+  eyeOff:'<path d="M3 3l18 18"/><path d="M10.6 6.2A9.8 9.8 0 0 1 12 6c6 0 10 6 10 6a17 17 0 0 1-2.5 3"/><path d="M6.3 7.6C3.6 9.3 2 12 2 12s4 6 10 6a9.7 9.7 0 0 0 3.7-.7"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  lock:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+  unlock:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.5-2"/>',
+  rotate:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
+  flipH:'<path d="M12 3v18"/><path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/>',
+  distributeH:'<path d="M4 4v16"/><path d="M20 4v16"/><rect x="9" y="8" width="6" height="8" rx="1"/>',
+  distributeV:'<path d="M4 4h16"/><path d="M4 20h16"/><rect x="8" y="9" width="8" height="6" rx="1"/>',
+  sameW:'<rect x="3" y="7" width="18" height="10" rx="1"/><path d="M12 4v3"/><path d="M12 17v3"/>',
+  sameH:'<rect x="7" y="3" width="10" height="18" rx="1"/><path d="M4 12h3"/><path d="M17 12h3"/>',
+  alignTop:'<path d="M3 4h18"/><rect x="7" y="8" width="4" height="12" rx="1"/><rect x="13" y="8" width="4" height="8" rx="1"/>',
+  alignMiddle:'<path d="M3 12h18"/><rect x="7" y="6" width="4" height="12" rx="1"/><rect x="13" y="8" width="4" height="8" rx="1"/>',
+  alignBottom:'<path d="M3 20h18"/><rect x="7" y="4" width="4" height="12" rx="1"/><rect x="13" y="8" width="4" height="8" rx="1"/>',
+  notes:'<path d="M4 4h16v12l-4 4H4Z"/><path d="M16 20v-4h4"/><path d="M8 9h8"/><path d="M8 13h6"/>',
+  page:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M9 7h6"/><path d="M9 11h6"/><path d="M9 15h4"/>',
+  brush:'<path d="M4 20c3 0 4-2 4-4 0-1-1-2-2-2s-2 1-2 2v4Z"/><path d="M8 14 19 3l2 2L10 16"/>',
+  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  keyboard:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h0"/><path d="M10 9h0"/><path d="M14 9h0"/><path d="M18 9h0"/><path d="M7 13h10"/>',
+  code:'<path d="m8 8-4 4 4 4"/><path d="m16 8 4 4-4 4"/><path d="m14 4-4 16"/>',
+  spark:'<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 17 .8 2.2L22 20l-2.2.8L19 23l-.8-2.2L16 20l2.2-.8L19 17Z"/>',
+  moon:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="m17.7 17.7 1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m4.9 19.1 1.4-1.4"/><path d="m17.7 6.3 1.4-1.4"/>',
+  sort:'<path d="M4 6h10"/><path d="M4 12h7"/><path d="M4 18h4"/><path d="m17 8 3 3-3 3"/><path d="M20 11h-6"/>',
+  save:'<path d="M4 4h13l3 3v13H4Z"/><path d="M8 4v6h8V4"/><rect x="8" y="14" width="8" height="6"/>',
+  eraser:'<path d="M4 16 14 6a2 2 0 0 1 3 0l3 3a2 2 0 0 1 0 3l-7 7H8Z"/><path d="M4 20h16"/>',
+  list:'<path d="M9 6h11"/><path d="M9 12h11"/><path d="M9 18h11"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
+  pointer:'<path d="m5 3 14 8-6 2-2 6L5 3Z"/>'
+};
+
+/* 语义色调：同类功能共享一个颜色，便于在功能区里快速识别 */
+const TONE_GROUPS = {
+  blue: ['layers','filePlus','folderOpen','save','fileJson','presentation','page','database','paste','upload','download'],
+  orange: ['type','font','shapes','image','brush','palette','camera','code','replace','edit','insert','table','chart'],
+  green: ['play','pause','spark','repeat','pointer','target','check','clock'],
+  violet: ['layout','sliders','settings','palette2','grid','rotate','flipH'],
+  red: ['trash','close','x','eraser','eyeOff','more'],
+  teal: ['alignLeft','alignCenter','alignRight','alignTop','alignMiddle','alignBottom','distributeH','distributeV','sameW','sameH','bringForward','sendBack','ruler','sort'],
+  indigo: ['history','undo','redo','copy','maximize','focus','panelLeft','device','moreH'],
+  slate: ['info','help','keyboard','print','moon','sun','eye','lock','unlock','notes','list','square','circle','plus','minus','chevronLeft','chevronRight','chevronDown','chevronUp','arrowUp','arrowDown','arrowLeft','arrowRight','italic','underline','strike','bold'],
+  wordBlue: ['paragraph','heading','listNum','quote','pageBreak','columns','pageSetup','wordFile','lineSpacing']
+};
+const EXTRA = {
+  paragraph:'<path d="M4 6h16"/><path d="M4 10h16"/><path d="M4 14h11"/><path d="M4 18h8"/>',
+  heading:'<path d="M4 5v14"/><path d="M12 5v14"/><path d="M4 12h8"/><path d="M16 9h5"/><path d="M16 14h5"/>',
+  listNum:'<path d="M10 6h10"/><path d="M10 12h10"/><path d="M10 18h10"/><path d="M3 6h2v4H3z"/><path d="M3 14h3l-3 4h3"/>',
+  quote:'<path d="M9 7H5a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h4v-7Z"/><path d="M20 7h-4a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h4v-7Z"/><path d="M3 17h6"/><path d="M14 17h6"/>',
+  pageBreak:'<path d="M3 8h18"/><path d="M3 16h18"/><path d="m8 5 4 3 4-3"/><path d="m8 19 4-3 4 3"/>',
+  columns:'<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M12 4v16"/>',
+  pageSetup:'<rect x="4" y="2" width="16" height="20" rx="1"/><path d="M8 6h8"/><path d="M8 10h8"/><path d="M8 14h5"/>',
+  wordFile:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/>',
+  lineSpacing:'<path d="M4 5h12"/><path d="M4 10h12"/><path d="M4 15h12"/><path d="M4 20h12"/><path d="m19 4 2 3-2 3"/><path d="m19 14 2 3-2 3"/>'
+};
+Object.assign(P, EXTRA);
+const TONE_OF = {};
+for (const [tone, names] of Object.entries(TONE_GROUPS)) for (const n of names) TONE_OF[n] = tone;
+
+function iconTone(name) { return TONE_OF[name] || 'slate'; }
+const ICON_TONES = Object.keys(TONE_GROUPS);
+
+function icon(name, size = 18) {
+  const d = P[name] || P.info;
+  const tone = iconTone(name);
+  return `<svg class="ci" data-tone="${tone}" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">` +
+    `<rect class="ci-plate" x="0.8" y="0.8" width="22.4" height="22.4" rx="2"/>${d}</svg>`;
+}
+
+// 把 DOM 内所有 [data-icon] 替换为 SVG
+function hydrateIcons(root = document) {
+  root.querySelectorAll('[data-icon]').forEach(node => {
+    // 插入到最前面，保留按钮内已有的中文标签等子元素
+    node.insertAdjacentHTML('afterbegin', icon(node.dataset.icon, parseInt(node.dataset.iconSize || node.dataset.size, 10) || 18));
+    const label = node.dataset.label || node.getAttribute('title') || '';
+    if (label) node.setAttribute('aria-label', label);
+    node.removeAttribute('data-icon');
+  });
+}
+
+const ICON_NAMES = Object.keys(P);
+
+
+/* ---- src/model.js ---- */
+// 小展Word工具 · 文档数据模型 + 集中状态 + 快照式撤销重做
+// 与 PPT 的「画布绝对定位」不同，Word 是流式模型：blocks 按序排布，自动换行分页。
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+
+/* 59 种字体（与 PPT 工具同一套），带分类回退族 */
+const FONT_LIST = [
+  ['微软雅黑','Microsoft YaHei','无衬线','sans-serif'],['黑体','SimHei','无衬线','sans-serif'],
+  ['苹方','PingFang SC','无衬线','sans-serif'],['思源黑体','Source Han Sans SC','无衬线','sans-serif'],
+  ['文泉驿微米黑','WenQuanYi Micro Hei','无衬线','sans-serif'],['鸿蒙黑体','HarmonyOS Sans SC','无衬线','sans-serif'],
+  ['Noto 黑体','Noto Sans SC','无衬线','sans-serif'],['幼圆','YouYuan','无衬线','sans-serif'],
+  ['宋体','SimSun','衬线','serif'],['新宋体','NSimSun','衬线','serif'],['华文宋体','STSong','衬线','serif'],
+  ['思源宋体','Source Han Serif SC','衬线','serif'],['Noto 宋体','Noto Serif SC','衬线','serif'],
+  ['仿宋','FangSong','衬线','serif'],['楷体','KaiTi','楷体','serif'],['华文楷体','STKaiti','楷体','serif'],
+  ['隶书','LiSu','楷体','serif'],['华文行楷','STXingkai','楷体','cursive'],
+  ['Arial','Arial','无衬线','sans-serif'],['Calibri','Calibri','无衬线','sans-serif'],
+  ['Segoe UI','Segoe UI','无衬线','sans-serif'],['Helvetica','Helvetica','无衬线','sans-serif'],
+  ['Verdana','Verdana','无衬线','sans-serif'],['Tahoma','Tahoma','无衬线','sans-serif'],
+  ['Times New Roman','Times New Roman','衬线','serif'],['Georgia','Georgia','衬线','serif'],
+  ['Cambria','Cambria','衬线','serif'],['Garamond','Garamond','衬线','serif'],
+  ['Consolas','Consolas','等宽','monospace'],['Courier New','Courier New','等宽','monospace'],
+  ['等宽','monospace','等宽','monospace'],['Comic Sans','Comic Sans MS','手写','cursive'],
+  ['系统字体','system-ui','系统','system-ui']
+];
+const fontFallback = face => (FONT_LIST.find(f => f[1] === face) || [])[3] || 'sans-serif';
+const fontName = face => (FONT_LIST.find(f => f[1] === face) || [])[0] || face;
+
+/* 段落样式：名称 / 字号pt / 字重 / 颜色 / 段前段后 / 行距 / 是否大纲级别 */
+const PARA_STYLES = [
+  ['Normal','正文','11',400,'#1f2733',0,6,1.5,0],
+  ['Title','文档标题','26',700,'#185abd',0,14,1.25,0],
+  ['Heading1','标题 1','18',700,'#185abd',16,8,1.3,1],
+  ['Heading2','标题 2','15',700,'#24507f',12,6,1.3,2],
+  ['Heading3','标题 3','13',700,'#33475b',10,4,1.3,3],
+  ['Quote','引用','11',400,'#5a6572',6,6,1.6,0],
+  ['Caption','题注','9',400,'#7a8592',4,8,1.3,0]
+];
+const styleInfo = key => PARA_STYLES.find(s => s[0] === key) || PARA_STYLES[0];
+const styleName = key => styleInfo(key)[1];
+
+const THEME_LIST = [
+  ['wordblue','Word 蓝','#2b579a',{ ribbon:'#ffffff', bg:'#eef2f7', panel:'#ffffff', line:'#d7dee8', ink:'#1f2733' }],
+  ['sky','晴空蓝','#185abd',{ ribbon:'#ffffff', bg:'#eef4fb', panel:'#ffffff', line:'#d5e2f0', ink:'#1f2733' }],
+  ['inkblue','深靛蓝','#1b3a6b',{ ribbon:'#f8fafc', bg:'#e8edf5', panel:'#ffffff', line:'#d3dce9', ink:'#1f2733' }],
+  ['teal','青瓷','#0f6d78',{ ribbon:'#ffffff', bg:'#ecf4f4', panel:'#ffffff', line:'#d3e3e3', ink:'#1f2733' }],
+  ['graphite','石墨','#3b4654',{ ribbon:'#ffffff', bg:'#eef0f3', panel:'#ffffff', line:'#d8dde4', ink:'#1f2733' }],
+  ['night','夜幕','#3f7fd6',{ ribbon:'#1d2634', bg:'#131a24', panel:'#202a38', line:'#33404f', ink:'#e8eef7' }]
+];
+const themeInfo = k => THEME_LIST.find(t => t[0] === k) || THEME_LIST[0];
+
+/* 段落块：runs 为富文本片段 [{t, s:{b,i,u,sz,color,font,strike}}] */
+function createPara(text = '', style = 'Normal', over = {}) {
+  return { id: uid(), type: 'p', style, align: 'left', runs: text ? [{ t: text }] : [],
+    list: null, lineHeight: null, spaceBefore: null, spaceAfter: null, ...over };
+}
+function createTable(cols = 3, rows = 2, width = 600) {
+  const cw = Math.round(width / cols);
+  return { id: uid(), type: 'table', cols: Array(cols).fill(cw),
+    rows: Array.from({ length: rows }, () => ({ h: 36,
+      cells: Array.from({ length: cols }, () => ({ text: '', span: 1, vMerge: false, fill: '', bold: false, align: 'left' })) })) };
+}
+function createDoc(title = '未命名文档') {
+  return { version: 1, id: uid(), title, author: '', subject: '', theme: 'wordblue',
+    blocks: [createPara('', 'Title'), createPara('', 'Normal')], updatedAt: Date.now(),
+    page: { size: 'A4', margin: 72, footerText: '', showPageNumber: false, lineHeight: 1.5 },
+    selectedId: null };
+}
+
+const state = {
+  doc: createDoc(), selectedId: null, zoom: 100, dirty: false,
+  showRuler: false, focusMode: false, outline: false, clipboard: [], recentColors: [],
+  findTerm: ''
+};
+
+const listeners = new Set();
+let past = [], future = [];
+function subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); }
+function notify() { listeners.forEach(fn => fn(state)); }
+const clone = o => JSON.parse(JSON.stringify(o));
+
+function commit(mutator, { silent = false } = {}) {
+  past.push(clone(state.doc));
+  if (past.length > 50) past.shift();
+  future = [];
+  mutator(state.doc, state);
+  state.doc.updatedAt = Date.now();
+  state.dirty = true;
+  if (!silent) notify();
+  return state.doc;
+}
+function live(mutator) { mutator(state.doc, state); notify(); }
+function undo() { if (!past.length) return false; future.push(clone(state.doc)); state.doc = past.pop(); state.dirty = true; notify(); return true; }
+function redo() { if (!future.length) return false; past.push(clone(state.doc)); state.doc = future.pop(); state.dirty = true; notify(); return true; }
+function historyInfo() { return { undo: past.length, redo: future.length }; }
+function resetHistory() { past = []; future = []; }
+
+function currentBlock() { return state.doc.blocks.find(b => b.id === state.selectedId) || null; }
+function setSelection(id) { state.selectedId = id; }
+
+/* 归一化：读工程文件 / 从缓存恢复时补齐字段，防止脏数据导致渲染崩 */
+function normalizeDoc(raw) {
+  const d = raw && typeof raw === 'object' ? raw : createDoc();
+  return {
+    version: 1, id: d.id || uid(), title: d.title || '未命名文档',
+    author: d.author || '', subject: d.subject || '',
+    theme: THEME_LIST.some(t => t[0] === d.theme) ? d.theme : 'wordblue',
+    updatedAt: d.updatedAt || Date.now(),
+    page: { size: 'A4', margin: 72, footerText: '', showPageNumber: false, lineHeight: 1.5, ...(d.page || {}) },
+    blocks: (Array.isArray(d.blocks) && d.blocks.length ? d.blocks : createDoc().blocks).map(b => {
+      if (b.type === 'table') return { ...createTable(2, 2), ...b, id: b.id || uid() };
+      if (b.type === 'image') return { id: b.id || uid(), type: 'image', src: b.src || '', w: Number(b.w) || 320, h: Number(b.h) || 220, align: b.align || 'center' };
+      const o = createPara('', b.style || 'Normal');
+      return { ...o, ...b, id: b.id || uid(), runs: Array.isArray(b.runs) ? b.runs : [] };
+    })
+  };
+}
+function replaceDoc(doc) { state.doc = normalizeDoc(doc); state.selectedId = null; resetHistory(); state.dirty = false; notify(); }
+
+const blockText = b => b?.type === 'p' ? (b.runs || []).map(r => r.t || '').join('') : b?.type === 'table' ? (b.rows || []).flatMap(r => r.cells.map(c => c.text)).join(' ') : '';
+const docWordCount = doc => (doc.blocks || []).reduce((n, b) => n + String(blockText(b)).replace(/\s/g, '').length, 0);
+const paraCss = (b, doc) => {
+  const st = styleInfo(b.style), pg = doc.page || {};
+  const lh = b.lineHeight || st[7] || pg.lineHeight || 1.5;
+  return { style: st, lh };
+};
+
+
+/* ---- src/render.js ---- */
+// 流式渲染：把 blocks 渲染为 A4 页面内的可编辑块，风格接近 Word 页面视图
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;' }[c]));
+
+function runHtml(r) {
+  const s = r.s || {};
+  const css = [];
+  if (s.b) css.push('font-weight:700');
+  if (s.i) css.push('font-style:italic');
+  if (s.u) css.push('text-decoration:underline');
+  if (s.strike) css.push('text-decoration:line-through');
+  if (s.sz) css.push(`font-size:${s.sz}pt`);
+  if (s.color) css.push(`color:${s.color}`);
+  if (s.font) css.push(`font-family:"${s.font}",${fontFallback(s.font)}`);
+  return `<span class="wrun"${css.length ? ` style="${css.join(';')}"` : ''}>${esc(r.t || '')}</span>`;
+}
+function paraCssText(b, doc) {
+  const st = styleInfo(b.style), pg = doc.page || {};
+  const lh = b.lineHeight || st[7] || pg.lineHeight || 1.5;
+  const before = b.spaceBefore ?? st[5], after = b.spaceAfter ?? st[6];
+  let css = `font-size:${st[2]}pt;font-weight:${st[3]};color:${st[4]};line-height:${lh};` +
+    `margin-top:${before}px;margin-bottom:${after}px;text-align:${b.align || 'left'};`;
+  if (b.style === 'Quote') css += 'border-left:3px solid #2b579a;padding-left:14px;font-style:italic;';
+  if (b.style === 'Caption') css += 'font-style:italic;';
+  if (b.list) css += `padding-left:${26 + (Number(b.list.lvl) || 0) * 22}px;`;
+  return css;
+}
+function bulletHtml(b, idx) {
+  if (!b.list) return '';
+  const n = Number(b.list.startAt || 1) + (idx || 0);
+  return `<span class="wbul">${b.list.kind === 'num' ? n + '.' : (['●','○','▪'][Number(b.list.lvl) || 0] || '●')}</span>`;
+}
+function tableHtml(t) {
+  const total = t.cols.reduce((a, b) => a + b, 0);
+  return `<table class="wt"><colgroup>${t.cols.map(c => `<col style="width:${c}px">`).join('')}</colgroup>` +
+    t.rows.map((r, ri) => `<tr style="height:${r.h}px">${r.cells.map((c, ci) => {
+      if (c.vMerge) return '';
+      const w = c.span > 1 ? t.cols.slice(ci, ci + c.span).reduce((a, x) => a + x, 0) : t.cols[ci];
+      return `<td data-cell="${ri}:${ci}"${c.span > 1 ? ` colspan="${c.span}"` : ''} contenteditable="true"` +
+        ` style="width:${w}px;${c.fill ? `background:${c.fill};` : ''}${c.bold ? 'font-weight:700;' : ''}text-align:${c.align || 'left'}">${esc(c.text)}</td>`;
+    }).join('')}</tr>`).join('') + `</table><span class="wthint">表格宽 ${total}px</span>`;
+}
+function renderDoc(force = true) {
+  const page = $('page');
+  // 输入同步不会调用本函数；结构性变更需强制重建，否则编辑焦点会挡住 DOM 更新
+  if (!force && document.activeElement?.isContentEditable && page.contains(document.activeElement)) return;
+  page.innerHTML = '';
+  const doc = state.doc;
+  let numSeq = 0;
+  doc.blocks.forEach((b, i) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'wblock w-' + b.type + (b.id === state.selectedId ? ' selected' : '');
+    wrap.dataset.id = b.id;
+    if (b.type === 'p') {
+      wrap.classList.add('wp');
+      wrap.contentEditable = 'true';
+      wrap.setAttribute('spellcheck', 'false');
+      wrap.style.cssText = paraCssText(b, doc);
+      if (b.list) { if (b.list.kind === 'num') b.list._seq = numSeq++; else numSeq = 0; }
+      wrap.innerHTML = bulletHtml(b, b.list?._seq) + (b.runs || []).map(runHtml).join('') || '<br>';
+    } else if (b.type === 'table') {
+      wrap.innerHTML = tableHtml(b);
+    } else if (b.type === 'image') {
+      wrap.classList.add('wi');
+      wrap.style.textAlign = b.align || 'center';
+      wrap.innerHTML = `<img src="${esc(b.src)}" style="width:${b.w}px;height:${b.h}px" alt="图片">`;
+    }
+    page.appendChild(wrap);
+  });
+  const pg = doc.page || {};
+  page.style.padding = `${pg.margin ?? 72}px`;
+  $('pageWrap').style.transform = `scale(${state.zoom / 100})`;
+  $('zoomLabel').textContent = state.zoom + '%';
+  renderStatus();
+}
+function renderStatus() {
+  const doc = state.doc, b = currentBlock();
+  $('statusRight').textContent = `${doc.blocks.length} 个块 · ${docWordCount(doc)} 字` +
+    (b ? ` · ${b.type === 'p' ? (b.style || 'Normal') : b.type === 'table' ? '表格' : '图片'}` : '');
+}
+
+/* 属性检查器 */
+const field = (label, inner) => `<div class="field"><label class="field-label">${label}</label>${inner}</div>`;
+function renderInspector() {
+  const box = $('inspectorBody'), b = currentBlock(), doc = state.doc;
+  if (!b) {
+    box.innerHTML = `<div class="insp-empty">${icon('paragraph', 26)}<div>未选中块<br>点击页面上的段落或表格</div></div>
+      <div class="insp-section-title">文档设置</div>
+      ${field('文档标题', `<input type="text" data-doc="title" value="${esc(doc.title)}">`)}
+      ${field('页边距（px）', `<input type="number" data-doc="margin" min="24" max="160" value="${doc.page.margin ?? 72}">`)}
+      ${field('默认行距', `<input type="number" data-doc="lineHeight" min="1" max="3" step="0.1" value="${doc.page.lineHeight || 1.5}">`)}
+      <div class="insp-section-title">块操作</div>
+      <div class="btn-row"><button class="btn" data-act="addPara">加一段</button><button class="btn" data-act="addTable">加表格</button></div>`;
+    return;
+  }
+  let h = `<div class="insp-section-title">${b.type === 'p' ? '段落' : b.type === 'table' ? '表格' : '图片'}</div>`;
+  if (b.type === 'p') {
+    h += field('段落样式', `<select data-b="style">${PARA_STYLES.map(([k, n]) => `<option value="${k}" ${b.style === k ? 'selected' : ''}>${n}</option>`).join('')}</select>`);
+    h += field('对齐', `<select data-b="align"><option value="left" ${b.align === 'left' ? 'selected' : ''}>左对齐</option>
+      <option value="center" ${b.align === 'center' ? 'selected' : ''}>居中</option><option value="right" ${b.align === 'right' ? 'selected' : ''}>右对齐</option>
+      <option value="justify" ${b.align === 'justify' ? 'selected' : ''}>两端对齐</option></select>`);
+    h += `<div class="row">${field('字号（pt）', `<input type="number" data-b="sz" min="8" max="72" value="${styleInfo(b.style)[2]}" placeholder="套用所选文字">`)}
+      ${field('字体', `<select data-b="font"><option value="">段落默认</option>${FONT_LIST.map(([n, v]) => `<option value="${esc(v)}">${esc(n)}</option>`).join('')}</select>`)}</div>`;
+    h += `<div class="row">${field('行距', `<input type="number" data-b="lineHeight" min="1" max="3" step="0.1" value="${b.lineHeight || styleInfo(b.style)[7]}">`)}
+      ${field('段后（px）', `<input type="number" data-b="spaceAfter" min="0" max="80" value="${b.spaceAfter ?? styleInfo(b.style)[6]}">`)}</div>`;
+    h += field('文字颜色', `<input type="color" data-b="color" value="${styleInfo(b.style)[4]}">`);
+    h += field('列表', `<select data-b="list"><option value="" ${!b.list ? 'selected' : ''}>无</option>
+      <option value="bullet" ${b.list?.kind === 'bullet' ? 'selected' : ''}>项目符号</option>
+      <option value="num" ${b.list?.kind === 'num' ? 'selected' : ''}>自动编号</option></select>`);
+    h += `<div class="btn-row"><button class="btn" data-act="bold">加粗</button><button class="btn" data-act="italic">斜体</button><button class="btn" data-act="underline">下划线</button></div>`;
+  } else if (b.type === 'table') {
+    h += `<div class="hint">${b.cols.length} 列 × ${b.rows.length} 行 · 双击单元格可编辑文字</div>
+      <div class="btn-row"><button class="btn" data-act="tAddRow">加一行</button><button class="btn" data-act="tAddCol">加一列</button></div>
+      <div class="btn-row" style="margin-top:6px"><button class="btn" data-act="tDelRow">删末行</button><button class="btn" data-act="tDelCol">删末列</button></div>
+      <div class="btn-row" style="margin-top:6px"><button class="btn" data-act="tHeader">首行强调</button><button class="btn" data-act="tMerge">合并首格</button></div>`;
+  } else {
+    h += `<div class="row">${field('宽（px）', `<input type="number" data-b="w" min="20" max="700" value="${b.w}">`)}
+      ${field('高（px）', `<input type="number" data-b="h" min="20" max="900" value="${b.h}">`)}</div>`;
+    h += field('对齐', `<select data-b="align"><option value="left">左</option><option value="center" ${b.align === 'center' ? 'selected' : ''}>居中</option><option value="right" ${b.align === 'right' ? 'selected' : ''}>右</option></select>`);
+    h += `<div class="btn-row"><button class="btn" data-act="replaceImage">替换图片</button></div>`;
+  }
+  h += `<div class="insp-section-title">块操作</div>
+    <div class="btn-row"><button class="btn" data-act="up">上移</button><button class="btn" data-act="down">下移</button></div>
+    <div class="btn-row" style="margin-top:6px"><button class="btn" data-act="dup">复制块</button><button class="btn danger" data-act="del">删除块</button></div>`;
+  box.innerHTML = h;
+}
+function renderAll(force = true) { renderDoc(force); renderInspector(); }
+
+
+/* ---- src/editor.js ---- */
+// 交互层：流式编辑 / 选区格式 / 块操作 / 快捷键
+
+function initEditor(ctx) {
+  const page = $('page');
+  let syncTimer = null;
+
+  function parseRuns(node) {
+    const out = [];
+    const walk = n => {
+      for (const c of [...n.childNodes]) {
+        if (c.nodeType === 3) { if (c.nodeValue) out.push({ t: c.nodeValue }); continue; }
+        if (c.nodeType !== 1) continue;
+        if (c.classList.contains('wbul')) continue;
+        if (c.tagName === 'BR') { out.push({ t: '\n' }); continue; }
+        if (c.classList.contains('wrun')) {
+          const s = {}, st = c.style;
+          if (st.fontWeight === '700' || st.fontWeight === 'bold') s.b = true;
+          if (st.fontStyle === 'italic') s.i = true;
+          if (st.textDecoration.includes('underline')) s.u = true;
+          if (st.textDecoration.includes('line-through')) s.strike = true;
+          if (st.fontSize) s.sz = parseFloat(st.fontSize);
+          if (st.color) s.color = rgbHex(st.color);
+          if (st.fontFamily) s.font = st.fontFamily.split(',')[0].replace(/^"|"$/g, '');
+          out.push(Object.keys(s).length ? { t: c.textContent, s } : { t: c.textContent });
+        } else walk(c);
+      }
+    };
+    walk(node);
+    return out.length ? out : [{ t: '' }];
+  }
+  function rgbHex(v) {
+    const m = /rgb\((\d+),\s*(\d+),\s*(\d+)\)/.exec(v);
+    return m ? '#' + m.slice(1).map(x => Number(x).toString(16).padStart(2, '0')).join('') : v;
+  }
+  function syncCurrent(immediate = false) {
+    clearTimeout(syncTimer);
+    const run = () => {
+      const node = page.querySelector('.wblock.selected');
+      const b = currentBlock();
+      if (!node || !b) return;
+      if (b.type === 'p') {
+        const runs = parseRuns(node);
+        const text = runs.map(r => r.t).join('').replace(/\n/g, '');
+        if (text === (b.runs || []).map(r => r.t).join('')) return;
+        commit(d => { const t = d.blocks.find(x => x.id === b.id); if (t) t.runs = runs; }, { silent: true });
+        renderStatus(); ctx.autosave.touch();
+      }
+    };
+    if (immediate) run(); else syncTimer = setTimeout(run, 500);
+  }
+  page.addEventListener('click', ev => {
+    const node = ev.target.closest('.wblock');
+    if (!node) return;
+    if (node.dataset.id !== state.selectedId) {
+      syncCurrent(true);
+      setSelection(node.dataset.id);
+      page.querySelectorAll('.wblock.selected').forEach(x => x.classList.remove('selected'));
+      node.classList.add('selected');
+      renderInspector(); renderStatus();
+    }
+  });
+  page.addEventListener('input', ev => {
+    const node = ev.target.closest('.wblock');
+    if (!node) return;
+    setSelection(node.dataset.id);
+    if (ev.target.tagName === 'TD') {
+      const b = currentBlock();
+      const [r, c] = ev.target.dataset.cell.split(':').map(Number);
+      commit(d => { const t = d.blocks.find(x => x.id === b.id); if (t?.rows?.[r]?.cells?.[c]) t.rows[r].cells[c].text = ev.target.innerText; }, { silent: true });
+      ctx.autosave.touch(); renderStatus(); return;
+    }
+    syncCurrent();
+  });
+  page.addEventListener('keydown', ev => {
+    const node = ev.target.closest('.wp');
+    if (!node) return;
+    const b = currentBlock();
+    if (ev.key === 'Enter' && !ev.shiftKey) {
+      ev.preventDefault();
+      syncCurrent(true);
+      const nb = createPara('', b?.style === 'Title' || b?.style?.startsWith('Heading') ? 'Normal' : (b?.style || 'Normal'));
+      commit(d => { const i = d.blocks.findIndex(x => x.id === b.id); d.blocks.splice(i + 1, 0, nb); });
+      setSelection(nb.id); ctx.afterChange();
+      const el = page.querySelector(`[data-id="${nb.id}"]`);
+      if (el) placeCaret(el, true);
+      return;
+    }
+    if (ev.key === 'Backspace' && !node.innerText.trim() && state.doc.blocks.length > 1) {
+      ev.preventDefault();
+      const i = state.doc.blocks.findIndex(x => x.id === b.id);
+      if (i <= 0) return;
+      commit(d => d.blocks.splice(i, 1));
+      setSelection(state.doc.blocks[i - 1].id); ctx.afterChange();
+      const el = page.querySelector(`[data-id="${state.selectedId}"]`);
+      if (el) placeCaret(el, false);
+      return;
+    }
+    if ((ev.ctrlKey || ev.metaKey) && ['b','i','u'].includes(ev.key.toLowerCase())) {
+      ev.preventDefault();
+      document.execCommand({ b:'bold', i:'italic', u:'underline' }[ev.key.toLowerCase()]);
+      const node2 = page.querySelector('.wblock.selected');
+      const b2 = currentBlock();
+      if (node2 && b2?.type === 'p') {
+        commit(d => { const t = d.blocks.find(x => x.id === b2.id); if (t) t.runs = parseRuns(node2); }, { silent: true });
+        ctx.autosave.touch();
+      }
+      return;
+    }
+    if (ev.key === 'Escape') { syncCurrent(true); node.blur(); }
+  });
+  function placeCaret(el, atEnd) {
+    el.focus({ preventScroll: true });
+    const sel = window.getSelection(), range = document.createRange();
+    range.selectNodeContents(el); range.collapse(!atEnd);
+    sel.removeAllRanges(); sel.addRange(range);
+  }
+
+  /* 块操作：集中入口，全部一次 commit 可撤销 */
+  function doAction(name, arg) {
+    const b = currentBlock();
+    const idx = state.doc.blocks.findIndex(x => x.id === state.selectedId);
+    const mutate = fn => { commit(fn); ctx.afterChange(); };
+    switch (name) {
+      case 'addPara': { const nb = createPara('', arg || 'Normal'); mutate(d => d.blocks.splice(idx < 0 ? d.blocks.length : idx + 1, 0, nb)); setSelection(nb.id); ctx.renderAll(); break; }
+      case 'addTable': { const t = createTable(3, 2); mutate(d => d.blocks.splice(idx < 0 ? d.blocks.length : idx + 1, 0, t)); setSelection(t.id); ctx.renderAll(); break; }
+      case 'del': if (!b) return; if (state.doc.blocks.length <= 1) return ctx.onToast('至少保留一个块'); mutate(d => d.blocks.splice(idx, 1)); setSelection(null); ctx.renderAll(); break;
+      case 'dup': if (!b) return; mutate(d => d.blocks.splice(idx + 1, 0, { ...JSON.parse(JSON.stringify(b)), id: uid() })); break;
+      case 'up': if (idx <= 0) return; mutate(d => { const [x] = d.blocks.splice(idx, 1); d.blocks.splice(idx - 1, 0, x); }); break;
+      case 'down': if (idx < 0 || idx >= state.doc.blocks.length - 1) return; mutate(d => { const [x] = d.blocks.splice(idx, 1); d.blocks.splice(idx + 1, 0, x); }); break;
+      case 'setStyle': if (b?.type === 'p') mutate(d => { d.blocks[idx].style = arg; }); break;
+      case 'setAlign': if (b) mutate(d => { d.blocks[idx].align = arg; }); break;
+      case 'setList': if (b?.type === 'p') mutate(d => { d.blocks[idx].list = arg ? { kind: arg, lvl: 0, startAt: 1 } : null; }); break;
+      case 'setProp': if (b) mutate(d => { d.blocks[idx][arg[0]] = arg[1]; }); break;
+      case 'formatRuns': {
+        if (b?.type !== 'p') return;
+        const [key, value] = arg;
+        const sel = window.getSelection();
+        const inBlock = sel?.anchorNode && page.querySelector('.wblock.selected')?.contains(sel.anchorNode);
+        const hasSel = inBlock && String(sel).length > 0;
+        if (hasSel) { document.execCommand(key === 'b' ? 'bold' : key === 'i' ? 'italic' : 'underline'); syncCurrent(true); ctx.renderAll(); return; }
+        mutate(d => { d.blocks[idx].runs = (d.blocks[idx].runs.length ? d.blocks[idx].runs : [{ t: '' }]).map(r =>
+          ({ ...r, s: { ...(r.s || {}), [key]: value } })); });
+        break;
+      }
+      case 'tAddRow': if (b?.type === 'table') mutate(d => { const t = d.blocks[idx]; t.rows.push({ h: 36, cells: t.cols.map(() => ({ text:'', span:1, vMerge:false, fill:'', bold:false, align:'left' })) }); }); break;
+      case 'tAddCol': if (b?.type === 'table') mutate(d => { const t = d.blocks[idx]; t.cols.push(120); t.rows.forEach(r => r.cells.push({ text:'', span:1, vMerge:false, fill:'', bold:false, align:'left' })); }); break;
+      case 'tDelRow': if (b?.type === 'table' && b.rows.length > 1) mutate(d => d.blocks[idx].rows.pop()); break;
+      case 'tDelCol': if (b?.type === 'table' && b.cols.length > 1) mutate(d => { const t = d.blocks[idx]; t.cols.pop(); t.rows.forEach(r => r.cells.pop()); }); break;
+      case 'tHeader': if (b?.type === 'table') mutate(d => { const t = d.blocks[idx]; t.rows[0].cells.forEach(c => { c.fill = '#e8eff8'; c.bold = true; }); }); break;
+      case 'tMerge': if (b?.type === 'table' && b.cols.length > 1) mutate(d => { const t = d.blocks[idx]; t.rows[0].cells[0].span = 2; t.rows[0].cells[1].vMerge = true; }); break;
+      case 'insertImage': {
+        const e = { id: uid(), type: 'image', src: arg, w: 320, h: 220, align: 'center' };
+        mutate(d => d.blocks.splice(idx < 0 ? d.blocks.length : idx + 1, 0, e)); setSelection(e.id); ctx.renderAll(); break;
+      }
+      case 'undo': if (undo()) { setSelection(null); ctx.afterChange(); } break;
+      case 'redo': if (redo()) { setSelection(null); ctx.afterChange(); } break;
+    }
+  }
+  document.addEventListener('keydown', ev => {
+    const mod = ev.ctrlKey || ev.metaKey;
+    if (!mod) return;
+    const k = ev.key.toLowerCase();
+    if (k === 's') { ev.preventDefault(); ctx.onAction('saveNow'); }
+    else if (k === 'z') { ev.preventDefault(); doAction(ev.shiftKey ? 'redo' : 'undo'); }
+    else if (k === 'y') { ev.preventDefault(); doAction('redo'); }
+    else if (k === 'k') { ev.preventDefault(); ctx.onAction('cmdSearch'); }
+    else if (k === '1' || k === '2' || k === '3') { ev.preventDefault(); doAction('setStyle', 'Heading' + k); }
+  });
+  return { doAction, syncCurrent, placeCaret };
+}
+
+
+/* ---- src/storage.js ---- */
+// 本地双保险：IndexedDB 自动落盘 + 时间戳快照 + 文稿库
+const DB = 'xiaozhan-word', STORE = 'kv', VERSION = 1;
+let dbp = null;
+function db() {
+  if (dbp) return dbp;
+  dbp = new Promise((res, rej) => {
+    const q = indexedDB.open(DB, VERSION);
+    q.onupgradeneeded = () => { const d = q.result; if (!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE); };
+    q.onsuccess = () => res(q.result);
+    q.onerror = () => rej(q.error);
+  });
+  return dbp;
+}
+async function put(k, v) { const d = await db(); return new Promise((res, rej) => { const t = d.transaction(STORE, 'readwrite'); t.objectStore(STORE).put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
+async function get(k) { const d = await db(); return new Promise((res, rej) => { const t = d.transaction(STORE, 'readonly'); const q = t.objectStore(STORE).get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
+async function del(k) { const d = await db(); return new Promise(res => { const t = d.transaction(STORE, 'readwrite'); t.objectStore(STORE).delete(k); t.oncomplete = res; }); }
+async function keys() { const d = await db(); return new Promise(res => { const t = d.transaction(STORE, 'readonly'); const q = t.objectStore(STORE).getAllKeys(); q.onsuccess = () => res(q.result); }); }
+
+const loadCurrent = () => get('current');
+const clearCurrent = () => del('current');
+async function saveCurrent(doc, silent = false) { await put('current', doc); if (!silent) await syncLibrary(doc); }
+async function snapshot(doc, label = '自动快照') {
+  const list = (await get('snaps')) || [];
+  list.unshift({ id: 's' + Date.now(), label, at: Date.now(), doc: JSON.parse(JSON.stringify(doc)) });
+  await put('snaps', list.slice(0, 20));
+}
+const listSnapshots = async () => (await get('snaps')) || [];
+async function deleteSnapshot(id) { await put('snaps', (await listSnapshots()).filter(s => s.id !== id)); }
+async function syncLibrary(doc) {
+  const list = (await get('library')) || [];
+  const i = list.findIndex(x => x.id === doc.id);
+  const rec = { id: doc.id, title: doc.title, updatedAt: doc.updatedAt, blocks: doc.blocks.length, doc: JSON.parse(JSON.stringify(doc)) };
+  if (i >= 0) list[i] = rec; else list.unshift(rec);
+  await put('library', list.slice(0, 30));
+}
+const listLibrary = async () => (await get('library')) || [];
+async function deleteLibrary(id) { await put('library', (await listLibrary()).filter(x => x.id !== id)); }
+async function storageEstimate() { try { return await navigator.storage?.estimate?.(); } catch { return null; } }
+async function makeAutosave(getDoc, onToast) {
+  let timer = null, edits = 0, lastSnap = Date.now();
+  const flush = async () => { if (timer) { clearTimeout(timer); timer = null; } try { await saveCurrent(getDoc()); } catch (e) { onToast?.('浏览器存储不可用，请导出 DOCX 保存'); } };
+  const touch = () => {
+    clearTimeout(timer);
+    timer = setTimeout(async () => { await flush(); edits++; if (edits >= 8 || Date.now() - lastSnap > 60000) { await checkpoint(); } }, 400);
+  };
+  const checkpoint = async (label) => { await snapshot(getDoc(), label || '自动快照'); edits = 0; lastSnap = Date.now(); };
+  return { flush, touch, checkpoint };
+}
+
+
+/* ---- src/docx.js ---- */
+// DOCX 引擎：复用共享 OOXML 底层（ZIP / inflate / XML / rels），上层实现 WordprocessingML 读写
+
+const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+const A = 'http://schemas.openxmlformats.org/drawingml/2006/main';
+const WP = 'http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing';
+const PIC = 'http://schemas.openxmlformats.org/drawingml/2006/picture';
+const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+const EMU = 9525;      // 1px = 9525 EMU
+const TWIP = 15;       // 1px = 15 twips(dxa)
+const px2emu = v => Math.max(0, Math.round(Number(v || 0) * EMU));
+const emu2px = v => Math.round(Number(v || 0) / EMU);
+const px2tw = v => Math.max(0, Math.round(Number(v || 0) * TWIP));
+const tw2px = v => Math.round(Number(v || 0) / TWIP);
+const g = (node, local) => node?.getAttributeNS ? (node.getAttributeNS(W, local) || node.getAttribute('w:' + local)) : null;
+// w:* 属性带命名空间，getAttribute('val') 取不到，必须走 getAttributeNS
+const wa = (node, name, def = 0) => Number(g(node, name) ?? node?.getAttribute(name) ?? def);
+
+let compatReport = null;
+const getImportReport = () => compatReport;
+
+/* ---------------- 导出 ---------------- */
+function runXml(r, baseStyle) {
+  const s = r.s || {};
+  const st = baseStyle || styleInfo('Normal');
+  const sz = Math.round((s.sz || Number(st[2]) || 11) * 2);
+  const f = s.font || 'Microsoft YaHei';
+  const rPr = `<w:rPr><w:rFonts w:ascii="${xmlEsc(f)}" w:hAnsi="${xmlEsc(f)}" w:eastAsia="${xmlEsc(f)}"/>` +
+    `${s.b || (Number(st[3]) >= 700 && s.b !== false) ? '<w:b/>' : ''}${s.i ? '<w:i/>' : ''}` +
+    `${s.u ? '<w:u w:val="single"/>' : ''}${s.strike ? '<w:strike/>' : ''}` +
+    `<w:color w:val="${hex(s.color || st[4] || '#1f2733')}"/><w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr>`;
+  return `<w:r>${rPr}<w:t xml:space="preserve">${xmlEsc(r.t || '')}</w:t></w:r>`;
+}
+function paraXml(b, doc) {
+  const st = styleInfo(b.style), pg = doc.page || {};
+  const jc = ({ left: 'left', center: 'center', right: 'right', justify: 'both' })[b.align] || 'left';
+  const lh = b.lineHeight || st[7] || pg.lineHeight || 1.5;
+  const before = b.spaceBefore ?? st[5], after = b.spaceAfter ?? st[6];
+  let pPr = `<w:pStyle w:val="${b.style || 'Normal'}"/>`;
+  if (jc !== 'left') pPr += `<w:jc w:val="${jc}"/>`;
+  if (b.list) pPr += `<w:numPr><w:ilvl w:val="${Number(b.list.lvl) || 0}"/><w:numId w:val="${b.list.kind === 'num' ? 2 : 1}"/></w:numPr>`;
+  pPr += `<w:spacing w:before="${Math.round(before * 20)}" w:after="${Math.round(after * 20)}" w:line="${Math.round(lh * 240)}" w:lineRule="auto"/>`;
+  const runs = (b.runs || []).length ? b.runs : [{ t: '' }];
+  return `<w:p><w:pPr>${pPr}</w:pPr>${runs.map(r => runXml(r, st)).join('')}</w:p>`;
+}
+function cellXml(c, w) {
+  let tcPr = `<w:tcW w:w="${px2tw(w)}" w:type="dxa"/>`;
+  if (c.span > 1) tcPr += `<w:gridSpan w:val="${c.span}"/>`;
+  if (c.vMerge) tcPr += '<w:vMerge/>';
+  if (c.fill) tcPr += `<w:shd w:val="clear" w:color="auto" w:fill="${hex(c.fill)}"/>`;
+  tcPr += '<w:vAlign w:val="center"/>';
+  const rPr = `<w:rPr>${c.bold ? '<w:b/>' : ''}<w:sz w:val="22"/></w:rPr>`;
+  const paras = String(c.text || '').split('\n').map(line =>
+    `<w:p><w:pPr><w:jc w:val="${({ left:'left', center:'center', right:'right' })[c.align] || 'left'}"/></w:pPr><w:r>${rPr}<w:t xml:space="preserve">${xmlEsc(line)}</w:t></w:r></w:p>`).join('');
+  return `<w:tc><w:tcPr>${tcPr}</w:tcPr>${paras}</w:tc>`;
+}
+function tableXml(t) {
+  const grid = `<w:tblGrid>${t.cols.map(c => `<w:gridCol w:w="${px2tw(c)}"/>`).join('')}</w:tblGrid>`;
+  const bd = ['top','left','bottom','right','insideH','insideV'].map(k =>
+    `<w:${k} w:val="single" w:sz="4" w:space="0" w:color="C8D2DF"/>`).join('');
+  const rows = t.rows.map(r => {
+    let ci = 0;
+    const cells = r.cells.map(c => {
+      const w = c.span > 1 ? t.cols.slice(ci, ci + c.span).reduce((a, x) => a + x, 0) : (t.cols[ci] || 120);
+      ci += c.span || 1;
+      return cellXml(c, w);
+    }).join('');
+    return `<w:tr><w:trPr><w:trHeight w:val="${px2tw(r.h || 36)}"/></w:trPr>${cells}</w:tr>`;
+  }).join('');
+  return `<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/><w:tblBorders>${bd}</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr>${grid}${rows}</w:tbl>`;
+}
+function imageXml(e, rid, idx) {
+  const cx = px2emu(e.w), cy = px2emu(e.h);
+  const jc = ({ left:'left', center:'center', right:'right' })[e.align] || 'center';
+  return `<w:p><w:pPr><w:jc w:val="${jc}"/></w:pPr><w:r><w:drawing>` +
+    `<wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/>` +
+    `<wp:effectExtent l="0" t="0" r="0" b="0"/><wp:docPr id="${idx}" name="Picture ${idx}"/>` +
+    `<wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="${A}" noChangeAspect="1"/></wp:cNvGraphicFramePr>` +
+    `<a:graphic><a:graphicData uri="${PIC}"><pic:pic>` +
+    `<pic:nvPicPr><pic:cNvPr id="0" name="image${idx}"/><pic:cNvPicPr/></pic:nvPicPr>` +
+    `<pic:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>` +
+    `<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm>` +
+    `<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic>` +
+    `</wp:inline></w:drawing></w:r></w:p>`;
+}
+function stylesXml() {
+  const defaults = `<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Microsoft YaHei"/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr></w:rPrDefault>` +
+    `<w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="360" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>`;
+  const styles = PARA_STYLES.map(([key, name, sz, weight, color, before, after, lh, outline]) => {
+    const base = key === 'Normal' ? '<w:default="1"/>' : '';
+    return `<w:style w:type="paragraph" w:styleId="${key}"${base ? ' w:default="1"' : ''}><w:name w:val="${name}"/>` +
+      (key === 'Normal' ? '' : `<w:basedOn w:val="Normal"/>`) + `<w:qFormat/>` +
+      `<w:pPr>${outline ? `<w:outlineLvl w:val="${outline - 1}"/>` : ''}` +
+      `<w:spacing w:before="${Math.round(before * 20)}" w:after="${Math.round(after * 20)}" w:line="${Math.round(lh * 240)}" w:lineRule="auto"/></w:pPr>` +
+      `<w:rPr>${weight >= 700 ? '<w:b/>' : ''}<w:color w:val="${hex(color)}"/><w:sz w:val="${Math.round(Number(sz) * 2)}"/><w:szCs w:val="${Math.round(Number(sz) * 2)}"/></w:rPr></w:style>`;
+  }).join('');
+  return XML_HEAD + `<w:styles xmlns:w="${W}">${defaults}${styles}</w:styles>`;
+}
+function numberingXml() {
+  const levels = (kind) => [0, 1, 2].map(i => {
+    const txt = kind === 'bullet' ? (['●','○','▪'][i]) : `%${i + 1}.`;
+    const fmt = kind === 'bullet' ? 'bullet' : 'decimal';
+    return `<w:lvl w:ilvl="${i}"><w:start w:val="1"/><w:numFmt w:val="${fmt}"/><w:lvlText w:val="${txt}"/>` +
+      `<w:lvlJc w:val="left"/><w:pPr><w:tabs><w:tab w:val="num" w:pos="${720 + i * 360}"/></w:tabs><w:ind w:left="${720 + i * 360}" w:hanging="360"/></w:pPr>` +
+      (kind === 'bullet' ? '<w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:hint="default"/></w:rPr>' : '') + '</w:lvl>';
+  }).join('');
+  return XML_HEAD + `<w:numbering xmlns:w="${W}">` +
+    `<w:abstractNum w:abstractNumId="0">${levels('bullet')}</w:abstractNum>` +
+    `<w:abstractNum w:abstractNumId="1">${levels('num')}</w:abstractNum>` +
+    `<w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>` +
+    `<w:num w:numId="2"><w:abstractNumId w:val="1"/></w:num></w:numbering>`;
+}
+function themeXml() {
+  const colors = [['dk1','000000'],['lt1','FFFFFF'],['dk2','1F2733'],['lt2','EEF2F7'],
+    ['accent1','2B579A'],['accent2','4472C4'],['accent3','ED7D31'],['accent4','A5A5A5'],
+    ['accent5','FFC000'],['accent6','5B9BD5'],['hlink','0563C1'],['folHlink','954F72']];
+  const scheme = colors.map(([k, v]) => `<a:${k}><a:srgbClr val="${v}"/></a:${k}>`).join('');
+  const f = '<a:solidFill><a:schemeClr val="phClr"/></a:solidFill>';
+  return XML_HEAD + `<a:theme xmlns:a="${A}" name="小展Word工具"><a:themeElements><a:clrScheme name="小展Word工具">${scheme}</a:clrScheme>` +
+    `<a:fontScheme name="小展Word工具"><a:majorFont><a:latin typeface="Calibri Light"/><a:ea typeface="Microsoft YaHei"/></a:majorFont>` +
+    `<a:minorFont><a:latin typeface="Calibri"/><a:ea typeface="Microsoft YaHei"/></a:minorFont></a:fontScheme>` +
+    `<a:fmtScheme name="小展Word工具"><a:fillStyleLst>${f.repeat(3)}</a:fillStyleLst>` +
+    `<a:lnStyleLst>${'<a:ln><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln>'.repeat(3)}</a:lnStyleLst>` +
+    `<a:effectStyleLst>${'<a:effectStyle><a:effectLst/></a:effectStyle>'.repeat(3)}</a:effectStyleLst>` +
+    `<a:bgFillStyleLst>${f.repeat(3)}</a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>`;
+}
+
+function exportDocx(doc) {
+  const files = [];
+  const add = (name, data) => files.push({ name, data: typeof data === 'string' ? XML_HEAD + data : data });
+  const media = [];
+  const rels = [];
+  let rid = 1;
+  const body = doc.blocks.map(b => {
+    if (b.type === 'p') return paraXml(b, doc);
+    if (b.type === 'table') return tableXml(b);
+    if (b.type === 'image') {
+      const d = dataUrlToBytes(b.src);
+      if (!d) return '';
+      const id = 'rId' + rid++;
+      const fn = `image${media.length + 1}.${d.ext}`;
+      media.push({ name: 'word/media/' + fn, data: d.u8, ext: d.ext });
+      rels.push([id, 'image', 'media/' + fn]);
+      return imageXml(b, id, media.length);
+    }
+    return '';
+  }).join('');
+  const margin = doc.page?.margin ?? 72;
+  const sect = `<w:sectPr><w:pgSz w:w="11906" w:h="16838"/>` +
+    `<w:pgMar w:top="${px2tw(margin)}" w:right="${px2tw(margin)}" w:bottom="${px2tw(margin)}" w:left="${px2tw(margin)}" w:header="720" w:footer="720" w:gutter="0"/>` +
+    `<w:cols w:space="720"/><w:docGrid w:linePitch="360"/></w:sectPr>`;
+  const exts = [...new Set(media.map(m => m.ext))];
+  add('[Content_Types].xml', `<Types xmlns="${CT}"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>` +
+    `<Default Extension="xml" ContentType="application/xml"/>${exts.map(x => `<Default Extension="${x}" ContentType="image/${x === 'jpg' ? 'jpeg' : x}"/>`).join('')}` +
+    `<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>` +
+    `<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>` +
+    `<Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/>` +
+    `<Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/>` +
+    `<Override PartName="/word/fontTable.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.fontTable+xml"/>` +
+    `<Override PartName="/word/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>` +
+    `<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>` +
+    `<Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>`);
+  files.push({ name: '_rels/.rels', data: relsXml([['rId1','officeDocument','word/document.xml'],
+    ['rId2','metadata/core-properties','docProps/core.xml'],['rId3','extended-properties','docProps/app.xml']]) });
+  add('word/document.xml', `<w:document xmlns:w="${W}" xmlns:r="${R}" xmlns:wp="${WP}" xmlns:a="${A}" xmlns:pic="${PIC}"><w:body>${body}${sect}</w:body></w:document>`);
+  files.push({ name: 'word/_rels/document.xml.rels', data: relsXml([
+    ['rId1','styles','styles.xml'],['rId2','numbering','numbering.xml'],['rId3','settings','settings.xml'],
+    ['rId4','fontTable','fontTable.xml'],['rId5','theme','theme/theme1.xml'], ...rels]) });
+  files.push({ name: 'word/styles.xml', data: stylesXml() });
+  files.push({ name: 'word/numbering.xml', data: numberingXml() });
+  add('word/settings.xml', `<w:settings xmlns:w="${W}"><w:zoom w:percent="100"/><w:defaultTabStop w:val="420"/></w:settings>`);
+  add('word/fontTable.xml', `<w:fonts xmlns:w="${W}"><w:font w:name="Calibri"/><w:font w:name="Microsoft YaHei"/><w:font w:name="SimSun"/></w:fonts>`);
+  files.push({ name: 'word/theme/theme1.xml', data: themeXml() });
+  media.forEach(m => files.push({ name: m.name, data: m.data }));
+  const now = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+  add('docProps/core.xml', `<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xmlEsc(doc.title)}</dc:title><dc:creator>${xmlEsc(doc.author || '共展方山工作室')}</dc:creator><cp:lastModifiedBy>小展Word工具</cp:lastModifiedBy><dcterms:created xsi:type="dcterms:W3CDTF">${now}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${now}</dcterms:modified></cp:coreProperties>`);
+  add('docProps/app.xml', `<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes"><Application>小展Word工具</Application><AppVersion>1.0000</AppVersion><Pages>1</Pages><Words>0</Words><Paragraphs>${doc.blocks.length}</Paragraphs></Properties>`);
+  return zipStore(files);
+}
+
+/* ---------------- 导入 ---------------- */
+function styleMap(entries) {
+  const doc = parseXml(entries, 'word/styles.xml');
+  const out = new Map();
+  if (!doc) return out;
+  for (const st of all(doc, W, 'style')) {
+    const id = g(st, 'styleId');
+    if (!id) continue;
+    const rPr = first(st, W, 'rPr');
+    const sz = first(rPr, W, 'sz'), color = first(rPr, W, 'color'), fonts = first(rPr, W, 'rFonts');
+    out.set(id, {
+      name: g(first(st, W, 'name'), 'val') || id,
+      sz: sz ? wa(sz, 'val') / 2 : 0,
+      b: !!first(rPr, W, 'b'), i: !!first(rPr, W, 'i'),
+      color: color ? '#' + String(g(color, 'val') || '1F2733').toLowerCase() : '',
+      font: fonts ? (g(fonts, 'eastAsia') || g(fonts, 'ascii') || '') : ''
+    });
+  }
+  return out;
+}
+function numberingMap(entries) {
+  const doc = parseXml(entries, 'word/numbering.xml');
+  const abs = new Map(), out = new Map();
+  if (!doc) return out;
+  for (const a of all(doc, W, 'abstractNum')) {
+    const id = g(a, 'abstractNumId');
+    const lvl = first(a, W, 'lvl');
+    const fmt = g(first(lvl, W, 'numFmt'), 'val') || '';
+    abs.set(id, fmt === 'decimal' || fmt === 'lowerLetter' || fmt === 'upperRoman' ? 'num' : 'bullet');
+  }
+  for (const n of all(doc, W, 'num')) out.set(g(n, 'numId'), abs.get(g(first(n, W, 'abstractNumId'), 'val')) || 'bullet');
+  return out;
+}
+function runFrom(r, smap, base) {
+  const rPr = first(r, W, 'rPr');
+  const t = first(r, W, 't');
+  if (!t) return null;
+  const s = {};
+  if (rPr) {
+    if (first(rPr, W, 'b')) s.b = true;
+    if (first(rPr, W, 'i')) s.i = true;
+    if (first(rPr, W, 'u')) s.u = true;
+    if (first(rPr, W, 'strike')) s.strike = true;
+    const sz = first(rPr, W, 'sz'), co = first(rPr, W, 'color'), fo = first(rPr, W, 'rFonts');
+    if (sz) s.sz = wa(sz, 'val') / 2;
+    if (co) s.color = '#' + String(g(co, 'val') || '').toLowerCase();
+    if (fo) s.font = g(fo, 'eastAsia') || g(fo, 'ascii') || '';
+  }
+  const bs = smap.get(base) || {};
+  if (bs.b && s.b === undefined) s.b = true;
+  if (bs.color && !s.color) s.color = bs.color;
+  if (bs.sz && !s.sz) s.sz = bs.sz;
+  if (bs.font && !s.font) s.font = bs.font;
+  return Object.keys(s).length ? { t: t.textContent, s } : { t: t.textContent };
+}
+function parsePara(p, smap, nmap, rels, entries, report) {
+  const pPr = first(p, W, 'pPr');
+  const stId = g(first(pPr, W, 'pStyle'), 'val') || 'Normal';
+  const known = PARA_STYLES.some(s => s[0] === stId);
+  const style = known ? stId : (/heading/i.test(stId) ? 'Heading1' : /title/i.test(stId) ? 'Title' : /quote/i.test(stId) ? 'Quote' : 'Normal');
+  if (!known) report.customStyles++;
+  const jc = g(first(pPr, W, 'jc'), 'val');
+  const b = createPara('', style);
+  b.align = ({ center:'center', right:'right', both:'justify' })[jc] || 'left';
+  const spc = first(pPr, W, 'spacing');
+  if (spc) {
+    if (g(spc, 'line')) b.lineHeight = Math.round(wa(spc, 'line') / 240 * 100) / 100;
+    if (g(spc, 'before')) b.spaceBefore = Math.round(wa(spc, 'before') / 20);
+    if (g(spc, 'after')) b.spaceAfter = Math.round(wa(spc, 'after') / 20);
+  }
+  const numPr = first(pPr, W, 'numPr');
+  if (numPr) {
+    const kind = nmap.get(g(first(numPr, W, 'numId'), 'val')) || 'bullet';
+    b.list = { kind, lvl: Number(g(first(numPr, W, 'ilvl'), 'val') || 0), startAt: 1 };
+    report.lists++;
+  }
+  const runs = [];
+  for (const node of [...(p.children || [])]) {
+    if (node.localName === 'r') { const r = runFrom(node, smap, stId); if (r) runs.push(r); }
+    else if (node.localName === 'hyperlink') { for (const rr of all(node, W, 'r')) { const r = runFrom(rr, smap, stId); if (r) runs.push(r); } report.hyperlinks++; }
+    else if (node.localName === 'br') runs.push({ t: '\n' });
+  }
+  // w:drawing 藏在 w:r 内层，按整段搜索而非只看直接子元素
+  const drawing = first(p, W, 'drawing') || first(p, W, 'pict');
+  if (drawing) {
+    const blip = first(drawing, A, 'blip');
+    const rid = blip && (blip.getAttributeNS(R, 'embed') || blip.getAttribute('r:embed'));
+    const rel = rid && rels.get(rid);
+    const ext = first(drawing, WP, 'extent');
+    if (rel) {
+      report.images++;
+      b.runs = runs.filter(r => r.t);
+      return { para: b, image: { id: uid(), type: 'image',
+        src: bytesToDataUrl(entries.get(rel.part), rel.part),
+        w: emu2px(attrNum(ext, 'cx', 320 * EMU)), h: emu2px(attrNum(ext, 'cy', 220 * EMU)), align: b.align } };
+    }
+  }
+  b.runs = runs;
+  if (runs.some(r => r.s && Object.keys(r.s).length)) report.richRuns++;
+  return { para: b };
+}
+function parseTable(t, smap, report) {
+  const tbl = createTable(1, 1);
+  const grid = first(t, W, 'tblGrid');
+  tbl.cols = all(grid, W, 'gridCol').map(c => Math.max(40, tw2px(wa(c, 'w', 1800))));
+  if (!tbl.cols.length) tbl.cols = [200, 200, 200];
+  tbl.rows = [];
+  for (const tr of all(t, W, 'tr')) {
+    const row = { h: Math.max(24, tw2px(wa(first(first(tr, W, 'trPr'), W, 'trHeight'), 'val', 540))), cells: [] };
+    for (const tc of all(tr, W, 'tc')) {
+      const tcPr = first(tc, W, 'tcPr');
+      const span = Number(g(first(tcPr, W, 'gridSpan'), 'val') || 1);
+      const shd = first(tcPr, W, 'shd');
+      const cell = { text: '', span, vMerge: !!first(tcPr, W, 'vMerge'),
+        fill: shd ? '#' + String(g(shd, 'fill') || '').toLowerCase() : '',
+        bold: false, align: g(first(first(tc, W, 'pPr'), W, 'jc'), 'val') === 'center' ? 'center' : 'left' };
+      const texts = [];
+      for (const p of all(tc, W, 'p')) {
+        for (const r of all(p, W, 'r')) { const x = runFrom(r, smap, 'Normal'); if (x) { texts.push(x.t); if (x.s?.b) cell.bold = true; } }
+      }
+      cell.text = texts.join('\n');
+      row.cells.push(cell);
+    }
+    while (row.cells.length < tbl.cols.length) row.cells.push({ text:'', span:1, vMerge:false, fill:'', bold:false, align:'left' });
+    tbl.rows.push(row);
+  }
+  if (!tbl.rows.length) tbl.rows = createTable(1, 1).rows;
+  report.tables++;
+  return tbl;
+}
+
+async function importDocx(file) {
+  const entries = await unzip(await file.arrayBuffer());
+  const docXml = parseXml(entries, 'word/document.xml');
+  if (!docXml) throw new Error('未在该文件中找到 word/document.xml，可能是旧版 .doc 或加密文件');
+  const rels = readRels(entries, 'word/document.xml');
+  const smap = styleMap(entries), nmap = numberingMap(entries);
+  const bodyNode = first(docXml, W, 'body');
+  const doc = createDoc(file.name.replace(/\.docx$/i, ''));
+  doc.blocks = [];
+  const report = { parts: entries.size, blocks: 0, paragraphs: 0, tables: 0, images: 0, lists: 0,
+    hyperlinks: 0, richRuns: 0, customStyles: 0, styles: smap.size, numbering: nmap.size, sectPr: 0 };
+  for (const node of [...(bodyNode?.children || [])]) {
+    if (node.localName === 'p') {
+      const r = parsePara(node, smap, nmap, rels, entries, report);
+      doc.blocks.push(r.para);
+      if (r.image) { doc.blocks.push(r.image); }
+      report.paragraphs++;
+    } else if (node.localName === 'tbl') doc.blocks.push(parseTable(node, smap, report));
+    else if (node.localName === 'sectPr') {
+      report.sectPr++;
+      const mar = first(node, W, 'pgMar');
+      if (mar) doc.page.margin = tw2px(wa(mar, 'left', 1080));
+    }
+  }
+  if (!doc.blocks.length) throw new Error('文档内容为空');
+  report.blocks = doc.blocks.length;
+  doc.updatedAt = Date.now();
+  compatReport = report;
+  return doc;
+}
+
+
+/* ---- src/main.js ---- */
+// 主界面：Ribbon / 命令分发 / 主页 / 弹窗 / 导入导出 / 自动保存
+
+hydrateIcons();
+const escText = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;' }[c]));
+const safeName = s => String(s || '未命名文档').replace(/[\\/:*?"<>|]/g, '_');
+const fmtTime = t => new Date(t).toLocaleString('zh-CN', { month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' });
+let toastTimer = null;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 2400); }
+
+/* 弹窗 */
+function showModal(title, html) {
+  $('modalTitle').textContent = title;
+  $('modalBody').innerHTML = html;
+  $('modal').hidden = false;
+  hydrateIcons($('modalBody'));
+}
+function closeModal() { $('modal').hidden = true; $('popover').hidden = true; }
+$('btnModalClose').addEventListener('click', closeModal);
+$('modal').addEventListener('click', ev => { if (ev.target.id === 'modal') closeModal(); });
+
+const B = (cmd, ic, label) => [cmd, ic, label];
+const RIBBON = {
+  '开始': [
+    ['剪贴板', [B('undo','undo','撤销'), B('redo','redo','重做'), B('copy','copy','复制块'), B('paste','paste','粘贴块')]],
+    ['字体', [B('font','font','字体'), B('fontSize','type','字号'), B('bold','bold','加粗'), B('italic','italic','斜体'), B('underline','underline','下划线'), B('color','palette','文字颜色')]],
+    ['段落', [B('style','heading','段落样式'), B('align','alignLeft','对齐'), B('list','list','项目符号'), B('listNum','listNum','编号'), B('lineSpacing','lineSpacing','行距'), B('colorFill','palette','底纹')]],
+    ['编辑', [B('find','list','查找替换'), B('selectAll','focus','选中本段'), B('remove','trash','删除块')]]
+  ],
+  '插入': [
+    ['页', [B('addPara','paragraph','新建段落'), B('pageBreak','pageBreak','分页符')]],
+    ['表格', [B('addTable','table','插入表格'), B('tAddRow','plus','加一行'), B('tAddCol','plus','加一列')]],
+    ['插图', [B('insertImage','image','图片')]],
+    ['链接', [B('library','folderOpen','文稿库'), B('export','download','导出')]]
+  ],
+  '布局': [
+    ['页面设置', [B('pageSetup','pageSetup','页边距'), B('zoom','maximize','缩放'), B('fitZoom','maximize','适应宽度')]],
+    ['段落', [B('spaceAfter','distributeV','段后间距'), B('lineSpacing','lineSpacing','行距')]],
+    ['视图', [B('ruler','ruler','标尺'), B('focus','focus','专注模式')]]
+  ],
+  '引用': [
+    ['目录', [B('outline','list','大纲视图'), B('toc','listNum','生成目录')]],
+    ['脚注', [B('quote','quote','引用样式'), B('caption','type','题注样式')]]
+  ],
+  '审阅': [
+    ['校对', [B('props','save','文档属性'), B('find','list','查找替换'), B('stats','info','字数统计')]],
+    ['文稿', [B('library','folderOpen','文稿库'), B('snapshots','history','历史快照')]],
+    ['信息', [B('about','info','关于'), B('print','print','打印')]]
+  ],
+  '视图': [
+    ['显示', [B('zoom','maximize','缩放'), B('ruler','ruler','标尺'), B('focus','focus','专注模式'), B('inspector','sliders','属性面板')]],
+    ['工具', [B('cmdSearch','target','命令搜索'), B('help','keyboard','快捷键'), B('stats','info','字数统计')]]
+  ],
+  '帮助': [
+    ['帮助', [B('help','keyboard','快捷键'), B('about','info','关于')]],
+    ['保存', [B('export','download','导出'), B('saveNow','save','立即保存')]],
+    ['文稿', [B('library','folderOpen','文稿库'), B('snapshots','history','历史快照')]]
+  ]
+};
+const TAB_NAMES = ['文件', ...Object.keys(RIBBON)];
+let activeTab = '开始';
+function renderRibbon(tab) {
+  if (tab !== '文件') activeTab = tab;
+  $('ribbonTabs').innerHTML = TAB_NAMES.map(n => `<button class="ribbon-tab ${n === '文件' ? 'file-tab' : ''} ${n === activeTab ? 'on' : ''}" data-tab="${n}">${n}</button>`).join('');
+  $('commandbar').innerHTML = (RIBBON[activeTab] || []).map(([cap, btns]) =>
+    `<div class="cmd-group"><div class="cmd-buttons">${btns.map(([cmd, ic, label]) =>
+      `<button class="cbtn" data-cmd="${cmd}" data-icon="${ic}" data-label="${label}" aria-label="${label}"><span class="lbl">${label}</span></button>`).join('')}</div><span class="cmd-caption">${cap}</span></div>`).join('');
+  hydrateIcons($('commandbar'));
+}
+renderRibbon('开始');
+$('ribbonTabs').addEventListener('click', ev => {
+  const t = ev.target.closest('[data-tab]'); if (!t) return;
+  $('popover').hidden = true;
+  if (t.dataset.tab === '文件') return openFileMenu();
+  renderRibbon(t.dataset.tab);
+});
+
+/* 弹出面板 */
+const CMD_POP = new Set(['font','fontSize','style','align','color','colorFill','lineSpacing','spaceAfter','zoom','export','theme']);
+let popOwner = null;
+function popList(title, items, kind) {
+  const p = $('popover');
+  p.innerHTML = `<div class="popover-title">${title}</div><div class="pop-list">${items.map(([ic, label, val]) =>
+    `<button data-pop="${kind}:${val}" aria-label="${label}">${icon(ic, 16)}<span>${label}</span></button>`).join('')}</div>`;
+  p.hidden = false;
+  hydrateIcons(p);
+}
+$('commandbar').addEventListener('click', ev => {
+  const btn = ev.target.closest('[data-cmd]'); if (!btn) return;
+  const cmd = btn.dataset.cmd;
+  if (CMD_POP.has(cmd)) {
+    if (!$('popover').hidden && popOwner === cmd) { $('popover').hidden = true; return; }
+    popOwner = cmd;
+    const P = {
+      font: () => popList('字体', FONT_LIST.map(([n,v]) => ['font', n, v]), 'font'),
+      fontSize: () => popList('字号', [9,10,11,12,14,16,18,20,24,28,36,48].map(n => ['type', n + ' pt', n]), 'sz'),
+      style: () => popList('段落样式', PARA_STYLES.map(([k,n]) => ['heading', n, k]), 'style'),
+      align: () => popList('对齐', [['alignLeft','左对齐','left'],['alignCenter','居中','center'],['alignRight','右对齐','right'],['alignLeft','两端对齐','justify']], 'align'),
+      color: () => popList('文字颜色', [['palette','深蓝','#185abd'],['palette','橙红','#c43e1c'],['palette','墨绿','#0f6d78'],['palette','深灰','#33475b'],['palette','黑色','#1f2733']], 'color'),
+      colorFill: () => popList('段落底纹', [['palette','浅蓝','#e8eff8'],['palette','浅黄','#fff6e0'],['palette','无','']], 'fill'),
+      lineSpacing: () => popList('行距', [1,1.15,1.5,2,2.5].map(n => ['lineSpacing', n + ' 倍', n]), 'lh'),
+      spaceAfter: () => popList('段后间距', [0,4,8,12,20,32].map(n => ['distributeV', n + ' px', n]), 'sa'),
+      zoom: () => popList('缩放', [75,90,100,125,150].map(n => ['maximize', n + '%', n]), 'zoom'),
+      export: () => popList('导出', [['download','导出 DOCX','docx'],['download','导出工程 JSON','json'],['type','导出纯文本','txt'],['print','打印 / 存为 PDF','print']], 'exp'),
+      theme: () => popList('界面配色', THEME_LIST.map(([k,n]) => ['palette', n, k]), 'theme')
+    };
+    (P[cmd] || (() => {}))(); return;
+  }
+  $('popover').hidden = true;
+  runCmd(cmd);
+});
+$('popover').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-pop]'); if (!b) return;
+  const [kind, val] = b.dataset.pop.split(/:(.*)/s);
+  $('popover').hidden = true;
+  applyPop(kind, val);
+});
+function applyPop(kind, val) {
+  const ed = window.__editor;
+  const map = {
+    style: () => ed.doAction('setStyle', val), align: () => ed.doAction('setAlign', val),
+    lh: () => ed.doAction('setProp', ['lineHeight', Number(val)]),
+    sa: () => ed.doAction('setProp', ['spaceAfter', Number(val)]),
+    zoom: () => { state.zoom = Number(val); renderDoc(); },
+    font: () => ed.doAction('formatRuns', ['font', val]),
+    sz: () => ed.doAction('formatRuns', ['sz', Number(val)]),
+    color: () => ed.doAction('formatRuns', ['color', val]),
+    fill: () => { const b = currentBlock(); if (b?.type === 'p') { commit(d => { const t = d.blocks.find(x => x.id === b.id); if (t) t.fill = val; }); renderAll(); autosave.touch(); } },
+    theme: () => applyTheme(val),
+    exp: () => ({ docx: doExportDocx, json: doExportJson, txt: doExportTxt, print: () => window.print() })[val]?.()
+  };
+  map[kind]?.();
+}
+
+/* 命令 */
+function runCmd(cmd) {
+  const ed = window.__editor;
+  switch (cmd) {
+    case 'undo': case 'redo': case 'addPara': case 'addTable': case 'remove': case 'dup':
+    case 'tAddRow': case 'tAddCol': ed.doAction(cmd); break;
+    case 'copy': { const b = currentBlock(); if (!b) return toast('请先选中一个块'); state.clipboard = [JSON.parse(JSON.stringify(b))]; toast('已复制块'); break; }
+    case 'paste': {
+      if (!state.clipboard.length) return toast('剪贴板为空');
+      const nb = { ...JSON.parse(JSON.stringify(state.clipboard[0])), id: uid() };
+      const i = state.doc.blocks.findIndex(x => x.id === state.selectedId);
+      commit(d => d.blocks.splice(i < 0 ? d.blocks.length : i + 1, 0, nb));
+      setSelection(nb.id); afterChange(); break;
+    }
+    case 'bold': ed.doAction('formatRuns', ['b', true]); break;
+    case 'italic': ed.doAction('formatRuns', ['i', true]); break;
+    case 'underline': ed.doAction('formatRuns', ['u', true]); break;
+    case 'list': ed.doAction('setList', 'bullet'); break;
+    case 'listNum': ed.doAction('setList', 'num'); break;
+    case 'quote': ed.doAction('setStyle', 'Quote'); break;
+    case 'caption': ed.doAction('setStyle', 'Caption'); break;
+    case 'selectAll': { const el = $('page').querySelector('.wblock.selected'); if (el) { const r = document.createRange(); r.selectNodeContents(el); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); } break; }
+    case 'insertImage': $('fileImage').click(); break;
+    case 'pageBreak': { const nb = createPara('', 'Normal'); nb.pageBreak = true; const i = state.doc.blocks.findIndex(x => x.id === state.selectedId);
+      commit(d => d.blocks.splice(i < 0 ? d.blocks.length : i + 1, 0, nb)); setSelection(nb.id); afterChange(); toast('已插入分页符（打印时生效）'); break; }
+    case 'fitZoom': { const w = $('workspace').clientWidth - 80; state.zoom = Math.max(50, Math.min(150, Math.floor(w / 794 * 100))); renderDoc(); break; }
+    case 'ruler': state.showRuler = !state.showRuler; $('ruler').hidden = !state.showRuler; toast(state.showRuler ? '已显示标尺' : '已隐藏标尺'); break;
+    case 'focus': state.focusMode = !state.focusMode; document.body.classList.toggle('focus-mode', state.focusMode); toast(state.focusMode ? '专注模式：Esc 退出' : '已退出专注模式'); break;
+    case 'inspector': $('inspector').classList.toggle('collapsed'); break;
+    case 'help': openHelp(); break;
+    case 'about': openAbout(); break;
+    case 'props': openProps(); break;
+    case 'stats': openStats(); break;
+    case 'print': window.print(); break;
+    case 'saveNow': (async () => { await autosave.checkpoint('手动检查点'); await autosave.flush(); toast('已写入浏览器并生成快照'); })(); break;
+    case 'library': openLibrary(); break;
+    case 'snapshots': openSnapshots(); break;
+    case 'outline': openOutline(); break;
+    case 'toc': doToc(); break;
+    case 'find': openFind(); break;
+    case 'cmdSearch': openCmdSearch(); break;
+    case 'pageSetup': openPageSetup(); break;
+  }
+}
+
+/* 主题 */
+function applyTheme(key) {
+  if (!THEME_LIST.some(t => t[0] === key)) return;
+  commit(d => { d.theme = key; });
+  paintTheme(); autosave.touch(); toast('界面配色：' + themeInfo(key)[1]);
+}
+function paintTheme() {
+  const t = themeInfo(state.doc.theme), m = t[3];
+  const root = document.documentElement;
+  root.style.setProperty('--brand', t[2]);
+  root.style.setProperty('--ribbon', m.ribbon);
+  root.style.setProperty('--bg', m.bg);
+  root.style.setProperty('--panel', m.panel);
+  root.style.setProperty('--line', m.line);
+  root.style.setProperty('--ink', m.ink);
+  document.body.classList.toggle('night', state.doc.theme === 'night');
+}
+
+/* 导入导出 */
+function downloadBlob(blob, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function doExportDocx() { const b = exportDocx(state.doc); downloadBlob(b, safeName(state.doc.title) + '.docx'); toast('DOCX 已导出'); }
+function doExportJson() { downloadBlob(new Blob([JSON.stringify(state.doc, null, 2)], { type:'application/json' }), safeName(state.doc.title) + '.json'); toast('工程文件已导出'); }
+function doExportTxt() { downloadBlob(new Blob([state.doc.blocks.map(blockText).join('\n')], { type:'text/plain;charset=utf-8' }), safeName(state.doc.title) + '.txt'); toast('纯文本已导出'); }
+$('fileDocx').addEventListener('change', async ev => {
+  const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
+  try { await autosave.checkpoint('导入前自动备份'); const d = await importDocx(f); replaceDoc(d); await autosave.flush();
+    paintTheme(); renderAll(); $('restoreBar').hidden = true;
+    const r = getImportReport(); toast(`已打开 ${d.blocks.length} 个块` + (r?.customStyles ? ` · ${r.customStyles} 处自定义样式已归类` : ''));
+  } catch (err) { toast('打开失败：' + err.message); }
+});
+$('fileJson').addEventListener('change', async ev => {
+  const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
+  try { const d = JSON.parse(await f.text()); replaceDoc(d); await autosave.flush(); paintTheme(); renderAll(); toast('工程文件已导入'); }
+  catch { toast('导入失败：不是有效的工程文件'); }
+});
+$('fileImage').addEventListener('change', ev => {
+  const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
+  const r = new FileReader(); r.onload = () => { window.__editor.doAction('insertImage', r.result); toast('图片已插入'); }; r.readAsDataURL(f);
+});
+
+/* 主页 */
+function openHome() {
+  document.body.classList.add('home-on');
+  $('homeView').hidden = false;
+  drawHomeDecks('');
+  $('homeThemes').innerHTML = THEME_LIST.map(([k,n,c]) => `<button class="ht ${state.doc.theme === k ? 'on' : ''}" data-htheme="${k}"><i style="background:${c}"></i>${n}</button>`).join('');
+}
+function closeHome() { document.body.classList.remove('home-on'); $('homeView').hidden = true; }
+$('brandBtn').addEventListener('click', () => $('homeView').hidden ? openHome() : closeHome());
+$('btnHomeBack').addEventListener('click', closeHome);
+$('homeView').addEventListener('click', async ev => {
+  const t = ev.target.closest('[data-htheme]');
+  if (t) { applyTheme(t.dataset.htheme); openHome(); return; }
+  const q = ev.target.closest('[data-hquick]');
+  if (q) { const a = q.dataset.hquick; closeHome();
+    if (a === 'new') { await autosave.checkpoint('新建前自动备份'); replaceDoc(createDoc()); autosave.touch(); paintTheme(); renderAll(); toast('已新建空白文档'); }
+    else if (a === 'open') $('fileDocx').click();
+    else if (a === 'print') window.print();
+    else if (a === 'snapshots') openSnapshots();
+    else if (a === 'docx') doExportDocx();
+    else if (a === 'txt') doExportTxt();
+    else if (a === 'library') openLibrary();
+    else if (a === 'search') { $('homeSearch').focus(); }
+    return;
+  }
+  const o = ev.target.closest('[data-hopen]');
+  if (o) { const rec = (await listLibrary()).find(x => x.id === o.dataset.hopen); if (rec) { await autosave.checkpoint('打开文稿前自动备份'); replaceDoc(rec.doc); await autosave.flush(); closeHome(); paintTheme(); renderAll(); toast('已打开：' + rec.title); } }
+});
+$('homeSearch').addEventListener('input', ev => drawHomeDecks(ev.target.value));
+async function drawHomeDecks(term) {
+  const list = (await listLibrary()).filter(x => !term || x.title.toLowerCase().includes(term.toLowerCase()));
+  $('homeDecks').innerHTML = list.length ? list.map(d =>
+    `<div class="deck-row"><div class="deck-ic">${icon('wordFile',18)}</div><div class="deck-meta"><strong>${escText(d.title)}</strong>
+     <small>${fmtTime(d.updatedAt)} · ${d.blocks} 个块</small></div><button class="btn btn-sm btn-primary" data-hopen="${d.id}">打开</button></div>`).join('')
+    : `<div class="insp-empty">${icon('folderOpen',26)}<div>还没有已保存的文稿<br>编辑内容后会自动收录</div></div>`;
+  hydrateIcons($('homeDecks'));
+}
+
+/* 弹窗内容 */
+function openHelp() {
+  const keys = [['Ctrl + S','立即保存'],['Ctrl + Z / Y','撤销 / 重做'],['Ctrl + B / I / U','加粗 / 斜体 / 下划线'],
+    ['Ctrl + 1 / 2 / 3','标题 1 / 2 / 3'],['Ctrl + K','命令搜索'],['Enter','新建段落'],
+    ['Backspace（空段）','删除该段'],['Esc','退出编辑 / 关闭弹窗']];
+  showModal('快捷键', `<div class="keys">${keys.map(([k,d]) => `<span>${d}</span><kbd>${k}</kbd>`).join('')}</div>`);
+}
+async function openAbout() {
+  const est = await storageEstimate();
+  showModal('关于本软件', `<div class="about"><div class="about-name">小展Word工具</div>
+    <div class="about-by">共展方山工作室自研Word工具</div>
+    <div class="kv"><span>版本</span><span>1.0</span></div>
+    <div class="kv"><span>运行方式</span><span>纯前端 · 离线 · 单文件</span></div>
+    <div class="kv"><span>底层引擎</span><span>共享 OOXML 核心（与 PPT 工具同源）</span></div>
+    ${est ? `<div class="kv"><span>已用存储</span><span>${(est.usage/1024).toFixed(0)} KB</span></div>` : ''}
+    <div class="hint" style="margin-top:10px">零依赖、零联网、零广告、无账号；数据仅保存在本机浏览器与导出的 DOCX 中。</div></div>`);
+}
+function openProps() {
+  const d = state.doc;
+  const r = getImportReport();
+  showModal('文档属性', `<div class="field"><label class="field-label">标题</label><input type="text" data-doc="title" value="${escText(d.title)}"></div>
+    <div class="field"><label class="field-label">作者</label><input type="text" data-doc="author" value="${escText(d.author)}"></div>
+    <div class="field"><label class="field-label">主题 / 备注</label><input type="text" data-doc="subject" value="${escText(d.subject)}"></div>
+    <div class="insp-section-title">统计</div>
+    <div class="kv"><span>块数</span><span>${d.blocks.length}</span></div><div class="kv"><span>字数</span><span>${docWordCount(d)}</span></div>
+    <div class="kv"><span>字体种类</span><span>${FONT_LIST.length}</span></div>
+    ${r ? `<div class="insp-section-title">导入兼容性报告</div>
+      <div class="kv"><span>包内部件</span><span>${r.parts} 个</span></div>
+      <div class="kv"><span>段落 / 表格 / 图片</span><span>${r.paragraphs} / ${r.tables} / ${r.images}</span></div>
+      <div class="kv"><span>列表 / 超链接</span><span>${r.lists} / ${r.hyperlinks}</span></div>
+      <div class="kv"><span>富文本混排段</span><span>${r.richRuns}</span></div>
+      <div class="kv"><span>样式定义 / 编号定义</span><span>${r.styles} / ${r.numbering}</span></div>
+      <div class="hint">样式定义（styles.xml）与列表编号（numbering.xml）均参与还原；未知的自定义样式会归类到最接近的内置样式。</div>` : ''}`);
+}
+function openStats() {
+  const d = state.doc;
+  showModal('字数统计', `<div class="kv"><span>字数</span><span>${docWordCount(d)}</span></div>
+    <div class="kv"><span>段落</span><span>${d.blocks.filter(b => b.type === 'p').length}</span></div>
+    <div class="kv"><span>表格</span><span>${d.blocks.filter(b => b.type === 'table').length}</span></div>
+    <div class="kv"><span>图片</span><span>${d.blocks.filter(b => b.type === 'image').length}</span></div>
+    <div class="kv"><span>预计阅读</span><span>${Math.max(1, Math.ceil(docWordCount(d) / 400))} 分钟</span></div>`);
+}
+async function openSnapshots() {
+  const list = await listSnapshots();
+  showModal('历史快照', (list.length ? list.map(s =>
+    `<div class="snap-item"><div class="snap-meta"><div class="snap-time">${escText(s.label)}</div>
+     <div class="snap-sub">${fmtTime(s.at)} · ${s.doc.blocks.length} 个块 · ${docWordCount(s.doc)} 字</div></div>
+     <div class="snap-actions"><button class="btn btn-sm btn-primary" data-snap="restore:${s.id}">恢复</button>
+     <button class="btn btn-sm" data-snap="export:${s.id}">导出</button><button class="btn btn-sm danger" data-snap="del:${s.id}">删除</button></div></div>`).join('')
+    : `<div class="insp-empty">${icon('history',26)}<div>暂无快照<br>编辑会自动留下检查点</div></div>`) +
+    `<div class="menu-sep"></div><div class="hint">共 ${list.length} 份，最多保留 20 份；快照不计入主页「已保存的文稿」。</div>`);
+}
+async function openLibrary() {
+  const list = await listLibrary();
+  showModal('文稿库', (list.length ? list.map(d =>
+    `<div class="snap-item"><div class="snap-meta"><div class="snap-time">${escText(d.title)}</div>
+     <div class="snap-sub">${fmtTime(d.updatedAt)} · ${d.blocks} 个块</div></div>
+     <div class="snap-actions"><button class="btn btn-sm btn-primary" data-lib="open:${d.id}">打开</button>
+     <button class="btn btn-sm danger" data-lib="del:${d.id}">删除</button></div></div>`).join('')
+    : `<div class="insp-empty">${icon('folderOpen',26)}<div>文稿库还是空的</div></div>`));
+}
+function openOutline() {
+  const items = state.doc.blocks.map((b, i) => {
+    const t = blockText(b).trim() || (b.type === 'table' ? '（表格）' : b.type === 'image' ? '（图片）' : '（空段）');
+    return `<button class="menu-item" data-out="${b.id}" aria-label="${escText(t)}"><span>${escText(String(t).slice(0, 50))}<small>${b.type === 'p' ? (b.style || 'Normal') : b.type === 'table' ? '表格' : '图片'} · 第 ${i + 1} 块</small></span></button>`;
+  }).join('');
+  showModal('大纲视图', `<div class="menu-list">${items}</div><div class="menu-sep"></div><div class="hint">点击任一条跳到该块；标题样式带大纲级别，可用于生成目录。</div>`);
+}
+function doToc() {
+  const heads = state.doc.blocks.filter(b => b.type === 'p' && b.style?.startsWith('Heading'));
+  if (!heads.length) return toast('文档中还没有标题样式段落');
+  const lines = heads.map(b => ({ 'Heading1':'', 'Heading2':'    ', 'Heading3':'        ' }[b.style] || '') + blockText(b));
+  const nb = createPara('', 'Heading1'); nb.runs = [{ t: '目录', s: { b: true } }];
+  const body = lines.map(t => { const p = createPara('', 'Normal'); p.runs = [{ t }]; return p; });
+  commit(d => d.blocks.unshift(nb, ...body)); afterChange(); toast(`已生成目录（${heads.length} 个标题）`);
+}
+function openFind() {
+  showModal('查找替换', `<div class="field"><label class="field-label">查找</label><input type="text" id="findA" placeholder="输入关键词"></div>
+    <div class="field"><label class="field-label">替换为</label><input type="text" id="findB" placeholder="留空则只查找"></div>
+    <div class="btn-row"><button class="btn btn-primary" data-menu="doFind">查找</button><button class="btn" data-menu="doReplace">全部替换</button></div>
+    <div id="findResult" class="hint"></div>`);
+}
+function doFindReplace(replace) {
+  const a = $('findA')?.value || '', b = $('findB')?.value || '';
+  if (!a) return toast('请输入查找内容');
+  let n = 0;
+  if (replace) {
+    commit(d => d.blocks.forEach(x => {
+      if (x.type === 'p') x.runs = (x.runs || []).map(r => { const t = String(r.t || ''); const c = t.split(a).length - 1; n += c; return c ? { ...r, t: t.split(a).join(b) } : r; });
+      if (x.type === 'table') x.rows.forEach(rr => rr.cells.forEach(c => { const t = String(c.text || ''); if (t.includes(a)) { n += t.split(a).length - 1; c.text = t.split(a).join(b); } }));
+    }));
+    afterChange();
+  } else n = state.doc.blocks.reduce((s, x) => s + String(blockText(x)).split(a).length - 1, 0);
+  const el = $('findResult'); if (el) el.textContent = replace ? `已替换 ${n} 处` : `找到 ${n} 处`;
+}
+function openPageSetup() {
+  const p = state.doc.page;
+  showModal('页面设置', `<div class="field"><label class="field-label">页边距（px，72px≈0.75 英寸）</label><input type="number" data-doc="margin" min="24" max="160" value="${p.margin}"></div>
+    <div class="field"><label class="field-label">默认行距</label><input type="number" data-doc="lineHeight" min="1" max="3" step="0.1" value="${p.lineHeight}"></div>
+    <div class="field"><label class="field-label">页脚文字</label><input type="text" data-doc="footerText" value="${escText(p.footerText)}"></div>
+    <div class="btn-row"><button class="btn ${p.showPageNumber ? 'on' : ''}" data-menu="togglePageNumber">自动页码</button></div>
+    <div class="menu-sep"></div><div class="hint">A4 页面（794 × 1123 px），页脚与页码在打印 / 存为 PDF 时显示。</div>`);
+}
+function openCmdSearch() {
+  const items = [];
+  for (const [tab, groups] of Object.entries(RIBBON)) for (const [cap, btns] of groups)
+    for (const [cmd, ic, label] of btns) items.push({ cmd, ic, label, tab });
+  showModal('命令搜索', `<div class="field"><input type="text" id="cmdQ" placeholder="输入中文命令名（如 加粗 / 导出 / 快照）" autocomplete="off"></div>
+    <div class="menu-list" id="cmdList">${items.map(x => `<button class="menu-item" data-cs="${x.cmd}" data-tabj="${x.tab}" data-kw="${escText(x.label + x.tab)}" aria-label="${x.label}">${icon(x.ic,16)}<span>${x.label}<small>${x.tab} · ${capOf(x.label)}</small></span></button>`).join('')}</div>`);
+  $('cmdQ')?.focus();
+}
+const capOf = () => '命令';
+function openFileMenu() {
+  showModal('文件', `<div class="menu-list">
+    <button class="menu-item" data-menu="new"><span>新建空白文档<small>自动留下快照</small></span></button>
+    <button class="menu-item" data-menu="open"><span>打开 DOCX<small>导入外部 Word 文档</small></span></button>
+    <button class="menu-item" data-menu="exportDocx"><span>导出 DOCX<small>标准 Word 文件</small></span></button>
+    <button class="menu-item" data-menu="exportJson"><span>导出工程 JSON<small>可再次导入继续编辑</small></span></button>
+    <button class="menu-item" data-menu="print"><span>打印 / 存为 PDF<small>使用浏览器打印对话框</small></span></button>
+    <button class="menu-item" data-menu="snapshots"><span>历史快照<small>恢复到任意时间点</small></span></button>
+    <button class="menu-item" data-menu="props"><span>文档属性与兼容性报告</span></button></div>`);
+}
+
+/* 弹窗事件委托 */
+$('modalBody').addEventListener('click', async ev => {
+  const cs = ev.target.closest('[data-cs]');
+  if (cs) { closeModal(); renderRibbon(cs.dataset.tabj); runCmd(cs.dataset.cs); return; }
+  const out = ev.target.closest('[data-out]');
+  if (out) { setSelection(out.dataset.out); closeModal(); renderAll(); const el = $('page').querySelector('.wblock.selected'); el?.scrollIntoView({ block:'center' }); return; }
+  const snap = ev.target.closest('[data-snap]');
+  if (snap) {
+    const [act, id] = snap.dataset.snap.split(':');
+    const s = (await listSnapshots()).find(x => x.id === id);
+    if (act === 'del') { await deleteSnapshot(id); openSnapshots(); return; }
+    if (act === 'export') { downloadBlob(exportDocx(s.doc), safeName(s.doc.title) + '-快照.docx'); return; }
+    if (act === 'restore' && s) { await autosave.checkpoint('恢复前自动备份'); replaceDoc(s.doc); await autosave.flush(); closeModal(); paintTheme(); renderAll(); toast('已恢复快照'); }
+    return;
+  }
+  const lib = ev.target.closest('[data-lib]');
+  if (lib) {
+    const [act, id] = lib.dataset.lib.split(':');
+    if (act === 'del') { await deleteLibrary(id); openLibrary(); return; }
+    const rec = (await listLibrary()).find(x => x.id === id);
+    if (rec) { await autosave.checkpoint('打开文稿前自动备份'); replaceDoc(rec.doc); await autosave.flush(); closeModal(); paintTheme(); renderAll(); toast('已打开：' + rec.title); }
+    return;
+  }
+  const b = ev.target.closest('[data-menu]'); if (!b) return;
+  const act = b.dataset.menu;
+  if (act === 'doFind' || act === 'doReplace' || act === 'togglePageNumber') { 
+    if (act === 'doFind') doFindReplace(false);
+    else if (act === 'doReplace') doFindReplace(true);
+    else { commit(d => { d.page.showPageNumber = !d.page.showPageNumber; }); renderAll(); autosave.touch(); openPageSetup(); }
+    return;
+  }
+  closeModal();
+  const map = { new: async () => { await autosave.checkpoint('新建前自动备份'); replaceDoc(createDoc()); autosave.touch(); paintTheme(); renderAll(); toast('已新建空白文档'); },
+    open: () => $('fileDocx').click(), exportDocx: doExportDocx, exportJson: doExportJson,
+    print: () => window.print(), snapshots: openSnapshots, props: openProps };
+  map[act]?.();
+});
+$('modalBody').addEventListener('input', ev => {
+  const q = ev.target.closest('#cmdQ');
+  if (q) { const v = q.value.trim().toLowerCase(); $('modalBody').querySelectorAll('[data-cs]').forEach(x => x.hidden = !!v && !x.dataset.kw.toLowerCase().includes(v)); }
+  const d = ev.target.closest('[data-doc]');
+  if (d) {
+    const k = d.dataset.doc, v = d.type === 'number' ? Number(d.value) : d.value;
+    commit(x => { if (['margin','lineHeight','footerText'].includes(k)) x.page[k] = v; else x[k] = v; }, { silent: true });
+    renderDoc(); autosave.touch();
+  }
+});
+$('inspectorBody').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act, ed = window.__editor;
+  const A = { up:'up', down:'down', dup:'dup', del:'del', addPara:'addPara', addTable:'addTable',
+    tAddRow:'tAddRow', tAddCol:'tAddCol', tDelRow:'tDelRow', tDelCol:'tDelCol', tHeader:'tHeader', tMerge:'tMerge' };
+  if (A[a]) { ed.doAction(A[a]); renderInspector(); return; }
+  if (['bold','italic','underline'].includes(a)) { ed.doAction('formatRuns', [{ bold:'b', italic:'i', underline:'u' }[a], true]); renderInspector(); return; }
+  if (a === 'replaceImage') $('fileImage').click();
+});
+$('inspectorBody').addEventListener('change', ev => {
+  const b = ev.target.closest('[data-b]'); if (!b) return;
+  const ed = window.__editor, k = b.dataset.b, v = b.type === 'number' ? Number(b.value) : b.value;
+  const A = { style:'setStyle', align:'setAlign', lineHeight:null, spaceAfter:null, list:'setList', w:null, h:null };
+  if (k === 'style') ed.doAction('setStyle', v);
+  else if (k === 'align' || k === 'list') ed.doAction(k === 'list' ? 'setList' : 'setAlign', v || null);
+  else if (k === 'sz') ed.doAction('formatRuns', ['sz', v]);
+  else if (k === 'font') ed.doAction('formatRuns', ['font', v]);
+  else if (k === 'color') ed.doAction('formatRuns', ['color', v]);
+  else if (['lineHeight','spaceAfter','w','h'].includes(k)) ed.doAction('setProp', [k, v]);
+  renderInspector();
+});
+$('inspectorBody').addEventListener('input', ev => {
+  const d = ev.target.closest('[data-doc]'); if (!d) return;
+  const k = d.dataset.doc, v = d.type === 'number' ? Number(d.value) : d.value;
+  commit(x => { if (['margin','lineHeight'].includes(k)) x.page[k] = v; else x[k] = v; }, { silent: true });
+  renderDoc(); autosave.touch();
+});
+
+document.addEventListener('keydown', ev => {
+  if (ev.key !== 'Escape') return;
+  if (!$('popover').hidden) { $('popover').hidden = true; return; }
+  if (!$('modal').hidden) { closeModal(); return; }
+  if (!$('homeView').hidden) { closeHome(); return; }
+  if (state.focusMode) { state.focusMode = false; document.body.classList.remove('focus-mode'); return; }
+});
+subscribe(() => { const h = historyInfo(); $('statusLeft').textContent = `撤销 ${h.undo} · 重做 ${h.redo}`; });
+
+/* 启动 */
+let autosave;
+function afterChange() { renderAll(); autosave.touch(); }
+window.__editor = initEditor({ onToast: toast, autosave: { touch: () => autosave.touch() }, afterChange, renderAll, onAction: runCmd });
+$('btnSave').addEventListener('click', openFileMenu);
+$('btnInspector').addEventListener('click', () => $('inspector').classList.toggle('collapsed'));
+$('btnRestore').addEventListener('click', async () => { const c = await loadCurrent(); if (c) { replaceDoc(c); paintTheme(); renderAll(); toast('已恢复上次的编辑内容'); } $('restoreBar').hidden = true; });
+$('btnDiscard').addEventListener('click', async () => { await clearCurrent(); $('restoreBar').hidden = true; toast('已丢弃浏览器缓存'); });
+(async () => {
+  autosave = await makeAutosave(() => state.doc, toast);
+  window.__editor.ctx = null;
+  const cached = await loadCurrent();
+  if (cached) { $('restoreBar').hidden = false; }
+  paintTheme(); renderAll();
+  $('statusLeft').textContent = '撤销 0 · 重做 0';
+})();
+
+})();
+</script>
+</body>
+</html>
